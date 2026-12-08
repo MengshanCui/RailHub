@@ -1,0 +1,15 @@
+{
+  "origin": "mainReranker.py",
+  "description": "Update format_docs to return the highest-scoring two distinct document texts in descending score order. When several documents contain identical text, keep the highest-scoring occurrence. Keep stable tie order, preserve the existing model strategy, and avoid calling the model when there are no documents.",
+  "task_id": "rerank-duplicate",
+  "task_version": "1",
+  "repository_commit": "7921edc9a013e0b3000c07892b24d402c8e4221f",
+  "snapshot_sha256": "7050260349702a173c13a09f0acfde1444fc9035becf042882ebdfccdcf1f0d4",
+  "allowed_files": [
+    "target.py"
+  ],
+  "environment": "rail-python311",
+  "max_steps": 8,
+  "max_tokens": 24000,
+  "timeout_seconds": 120
+}

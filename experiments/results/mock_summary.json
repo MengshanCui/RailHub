@@ -1,0 +1,122 @@
+{
+  "experiment": "scripted_mock_feedback_ablation",
+  "config": "experiments/configs/mock.json",
+  "groups": [
+    {
+      "source": "mock",
+      "model": "scripted-rail-fixture",
+      "feedback": "actionable",
+      "runs": 6,
+      "incomplete_runs": 0,
+      "verified_successes": 6,
+      "task_success_rate": 1.0,
+      "test_pass_rate": 1.0,
+      "tool_call_success_rate": 0.8333,
+      "invalid_tool_calls": 6,
+      "failure_recovery_rate": 1.0,
+      "mean_steps": 6,
+      "mean_seconds": 0.069,
+      "token_usage_total": null,
+      "runs_with_token_usage": 0,
+      "api_cost_usd": null,
+      "priced_runs": 0,
+      "timeout_rate": 0.0,
+      "regression_failure_rate": 0.0,
+      "infrastructure_failures": 0,
+      "first_issue_counts": {
+        "invalid_tool_arguments": 6
+      }
+    },
+    {
+      "source": "mock",
+      "model": "scripted-rail-fixture",
+      "feedback": "generic",
+      "runs": 6,
+      "incomplete_runs": 0,
+      "verified_successes": 0,
+      "task_success_rate": 0.0,
+      "test_pass_rate": 0.5625,
+      "tool_call_success_rate": 0.75,
+      "invalid_tool_calls": 6,
+      "failure_recovery_rate": 0.0,
+      "mean_steps": 4,
+      "mean_seconds": 0.031,
+      "token_usage_total": null,
+      "runs_with_token_usage": 0,
+      "api_cost_usd": null,
+      "priced_runs": 0,
+      "timeout_rate": 0.0,
+      "regression_failure_rate": 0.0,
+      "infrastructure_failures": 0,
+      "first_issue_counts": {
+        "invalid_tool_arguments": 6
+      }
+    }
+  ],
+  "demo_data": {
+    "dataset_version": "rail-trajectory-v1",
+    "input_runs": 12,
+    "normalized_runs": 6,
+    "excluded_rows": 6,
+    "mock_exports_enabled": true,
+    "classes": {
+      "Verified Success": {
+        "count": 6,
+        "share": 0.5
+      },
+      "Valid Failure": {
+        "count": 6,
+        "share": 0.5
+      },
+      "Infrastructure Failure": {
+        "count": 0,
+        "share": 0.0
+      },
+      "Invalid / Corrupted Data": {
+        "count": 0,
+        "share": 0.0
+      }
+    },
+    "reasons": {
+      "all_independent_checks_passed": 6,
+      "duplicate_observed_trace": 6,
+      "independent_checks_failed": 6
+    },
+    "candidate_sft_rows": 3,
+    "candidate_dpo_rows": 3,
+    "held_out_verified_runs": 0
+  },
+  "default_data": {
+    "dataset_version": "rail-trajectory-v1",
+    "input_runs": 12,
+    "normalized_runs": 6,
+    "excluded_rows": 6,
+    "mock_exports_enabled": false,
+    "classes": {
+      "Verified Success": {
+        "count": 6,
+        "share": 0.5
+      },
+      "Valid Failure": {
+        "count": 6,
+        "share": 0.5
+      },
+      "Infrastructure Failure": {
+        "count": 0,
+        "share": 0.0
+      },
+      "Invalid / Corrupted Data": {
+        "count": 0,
+        "share": 0.0
+      }
+    },
+    "reasons": {
+      "all_independent_checks_passed": 6,
+      "duplicate_observed_trace": 6,
+      "independent_checks_failed": 6
+    },
+    "candidate_sft_rows": 0,
+    "candidate_dpo_rows": 0,
+    "held_out_verified_runs": 0
+  }
+}

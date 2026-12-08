@@ -1,0 +1,10 @@
+{
+  "source": "mock",
+  "task_ids": ["chunk-budget", "embedding-batch", "rerank-duplicate"],
+  "feedback_modes": ["generic", "actionable"],
+  "max_steps": 8,
+  "max_tokens": 8192,
+  "timeout_seconds": 120,
+  "repeats": 2,
+  "workers": 2
+}

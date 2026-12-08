@@ -1,0 +1,15 @@
+{
+  "origin": "vectorSaveTest.py",
+  "description": "Optimize generate_vectors for a list of strings. Embed each distinct string once per invocation, in first-seen order and within max_batch_size. Return vectors for every input position, including duplicates in their original positions. Empty input should not call the embedding provider. Reject nonpositive or non-integer batch sizes, and raise ValueError if a batch response cardinality mismatches.",
+  "task_id": "embedding-batch",
+  "task_version": "1",
+  "repository_commit": "7921edc9a013e0b3000c07892b24d402c8e4221f",
+  "snapshot_sha256": "36d87e6e51d1216ddd37cedff6dd8e62f4ad7285d27ab7ef3a06e132ddbb2797",
+  "allowed_files": [
+    "target.py"
+  ],
+  "environment": "rail-python311",
+  "max_steps": 8,
+  "max_tokens": 24000,
+  "timeout_seconds": 120
+}

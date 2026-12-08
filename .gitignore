@@ -1,0 +1,39 @@
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Local documents, databases, and chat history
+/input/
+/session_memory/
+/chroma_db/
+/chromaDB/
+*.sqlite3*
+*.db*
+node_modules/
+
+# Logs and temp
+*.log
+*.tmp
+
+# Local evaluation output
+/experiments/local/

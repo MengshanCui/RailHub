@@ -1,0 +1,15 @@
+{
+  "origin": "tools/pdfSplitTest_Ch.py",
+  "description": "Fix split_text so chunk_size and overlap_size count ASCII spaces between sentences. Keep source sentences in order, keep the existing tokenizer, and include as much eligible preceding whole-sentence overlap as fits without exceeding either budget. A single oversize sentence can be emitted intact without overlap. Empty or whitespace-only input returns an empty list.",
+  "task_id": "chunk-budget",
+  "task_version": "1",
+  "repository_commit": "7921edc9a013e0b3000c07892b24d402c8e4221f",
+  "snapshot_sha256": "3b52d2ea4610f3b0d24eb3a302803ac4249c7ba6f32cbe630b6aed63cb9def4d",
+  "allowed_files": [
+    "target.py"
+  ],
+  "environment": "rail-python311",
+  "max_steps": 8,
+  "max_tokens": 24000,
+  "timeout_seconds": 120
+}
