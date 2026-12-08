@@ -1,0 +1,122 @@
+/* 登录容器 */
+.auth-container {
+    display: flex;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xl);
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  }
+  
+  /* 登录卡片 */
+  .login-card {
+    background: white;
+    padding: var(--space-xl);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    width: 100%;
+    max-width: 400px;
+  }
+  
+  /* 标题样式 */
+  .company-title {
+    color: var(--color-primary);
+    text-align: center;
+    margin-bottom: var(--space-md);
+    font-size: 1.5rem;
+  }
+  
+  /* 表单组 */
+  .form-group {
+    margin-bottom: var(--space-md);
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: var(--space-xs);
+    font-weight: 500;
+  }
+  
+  /* 输入框样式 */
+  input[type="email"],
+  input[type="password"] {
+    width: 100%;
+    padding: var(--space-sm);
+    border: 1px solid var(--color-border);
+    transition: border-color 0.3s;
+  }
+  
+  input[type="email"]:focus,
+  input[type="password"]:focus {
+    border-color: var(--color-primary);
+    outline: none;
+  }
+  
+  /* 错误提示 */
+  .error-banner {
+    background: #fff1f0;
+    color: var(--color-error);
+    padding: var(--space-sm);
+    border: 1px solid #ffccc7;
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-md);
+  }
+  
+  .input-error {
+    color: var(--color-error);
+    font-size: 0.875rem;
+    margin-top: var(--space-xs);
+  }
+  
+  /* 按钮样式 */
+  .primary-button {
+    width: 100%;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    padding: var(--space-sm);
+    margin-top: var(--space-md);
+  }
+  
+  .primary-button:hover {
+    background: var(--color-primary-hover);
+  }
+  
+  /* 底部链接 */
+  .auth-footer {
+    margin-top: var(--space-lg);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+  
+  .auth-footer a {
+    color: var(--color-primary);
+  }
+  
+  .auth-footer a:hover {
+    text-decoration: underline;
+  }
+
+  .error-banner {
+    background: #ffe3e3;
+    border: 1px solid #ff8787;
+    color: #c92a2a;
+    padding: 12px;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+  }
+  
+  .input-error {
+    color: #c92a2a;
+    font-size: 0.875rem;
+    margin-top: 4px;
+    animation: shake 0.3s ease-in-out;
+  }
+  
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }

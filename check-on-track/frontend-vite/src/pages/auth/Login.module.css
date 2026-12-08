@@ -1,0 +1,24 @@
+.container {
+    composes: auth-container from global;
+  }
+  
+  .card {
+    composes: login-card from global;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .title {
+    composes: company-title from global;
+    font-size: 2rem;
+  }
+  
+  .loadingOverlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    @apply flex-center;
+  }

@@ -1,0 +1,394 @@
+/* 基础容器 - 保持精致质感 */
+.floating-chat-window {
+  position: fixed;
+  width: 320px;
+  height: 480px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  z-index: 1000;
+  transition: 
+    height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s ease;
+  bottom: 24px;
+  right: 24px;
+  cursor: default;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 最小化状态 - 修正布局 */
+.floating-chat-window.minimized {
+  height: 48px;
+  width: 160px;
+  border-radius: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  transition: 
+    height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    border-radius 0.3s ease,
+    background 0.3s ease;
+}
+
+/* 调整最小化状态的header样式 */
+.floating-chat-window.minimized .chat-header {
+  background: transparent; /* 移除背景色 */
+  color: #333; /* 改为深色文字 */
+  box-shadow: none;
+}
+
+/* 修改最小化按钮样式 */
+.floating-chat-window.minimized .minimize-button {
+  background: rgba(0, 123, 255, 0.1); /* 半透明蓝色背景 */
+  color: #007bff; /* 蓝色文字 */
+}
+
+.floating-chat-window.minimized .minimize-button:hover {
+  background: rgba(0, 123, 255, 0.15);
+}
+
+/* Header 容器布局优化 */
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+  height: 48px;
+  min-height: 48px;
+}
+
+/* 标题内容区域 */
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* 控制按钮组 */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* 帮助按钮精准布局 */
+.help-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  background: rgba(0, 123, 255, 0.1);
+  border: none;
+  border-radius: 6px;
+  color: #007bff;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.help-button:hover {
+  background: rgba(0, 123, 255, 0.15);
+}
+
+.help-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 最小化状态下的按钮样式 */
+.floating-chat-window.minimized .help-button {
+  background: rgba(0, 123, 255, 0.1);
+  color: #007bff;
+}
+
+.floating-chat-window.minimized .help-button:hover {
+  background: rgba(0, 123, 255, 0.15);
+}
+
+/* 最小化按钮精准布局 */
+.minimize-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 12px;
+  background: rgba(0, 123, 255, 0.1);
+  border: none;
+  border-radius: 6px;
+  color: #007bff;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.minimize-button:hover {
+  background: rgba(0, 123, 255, 0.15);
+}
+
+.minimize-button:active {
+  transform: scale(0.98);
+}
+
+/* 最小化状态按钮布局 */
+.floating-chat-window.minimized .header-content {
+  justify-content: center;
+  flex: none;
+}
+
+.floating-chat-window.minimized .header-controls {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  gap: 4px;
+}
+
+.floating-chat-window.minimized .help-button,
+.floating-chat-window.minimized .minimize-button {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+/* 消息区域 - 优化视觉层次 */
+.chat-messages {
+  flex: 1;
+  padding: 0px;
+  overflow-y: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 消息气泡 - 更现代的材质设计 */
+.chat-message {
+  padding: 12px 16px;
+  border-radius: 16px;
+  animation: messageAppear 0.35s cubic-bezier(0.2, 0, 0.1, 1);
+  max-width: 85%;
+  line-height: 1.5;
+  position: relative;
+  transition: transform 0.2s ease;
+  flex: 1;
+  overflow-y: auto;
+  
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+}
+
+.chat-message.user {
+  background: #dcf8c6;
+  align-self: flex-end;
+  margin-right: 0px;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-message.bot {
+  background: rgba(241, 243, 245, 0.98);
+  align-self: flex-start;
+  margin-left: 0px;
+  border-bottom-left-radius: 4px;
+}
+
+/* 消息内容排版 */
+.message-content {
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+/* 消息出现动画 */
+@keyframes messageAppear {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 输入区域 - 现代玻璃效果 */
+.chat-footer {
+  padding: 16px 24px 16px 16px; /* 右边增加间距 */
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(8px);
+  display: flex;
+  gap: 8px; /* 缩小间隙 */
+  position: relative;
+  z-index: 2;
+}
+
+.chat-footer input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+
+.chat-footer input:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+}
+
+.chat-footer button {
+  padding: 12px 16px; /* 调整 padding */
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 500;
+  min-width: 80px; /* 保持最小宽度 */
+  margin-right: 0; /* 移除原有右边距 */
+  transition: 
+    background 0.2s ease,
+    transform 0.1s ease;
+}
+
+.chat-footer button:hover {
+  background: #0069d9;
+}
+
+.chat-footer button:active {
+  transform: scale(0.98);
+}
+
+.chat-footer button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+/* 预设按钮样式 */
+.preset-buttons {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  background: #f0f7ff; /* 浅蓝色背景 */
+  border-top: 1px solid #aaccee;
+  border-bottom: 1px solid #aaccee;
+  overflow-x: auto;
+}
+
+.preset-button {
+  padding: 6px 14px;
+  background: #4a90e2; /* 蓝色主色调 */
+  border: 1px solid #357ab8;
+  border-radius: 18px;
+  cursor: pointer;
+  font-size: 0.9em;
+  color: #ffffff; /* 文字改为白色 */
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.preset-button:hover {
+  background: #357ab8; /* 深一点的蓝色 */
+  transform: translateY(-2px);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Message Container */
+.message-container {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Individual Message */
+.message {
+  display: flex;
+  align-items: center; /* Vertically center avatar-container within the message */
+  gap: 8px;
+}
+
+.message.user {
+  flex-direction: row-reverse; /* Align user messages to the right */
+}
+
+.message.user .avatar-container {
+  margin-left: 8px;
+}
+
+.message.assistant .avatar-container {
+  margin-right: 8px;
+}
+
+/* Avatar and Name */
+.avatar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center; /* Ensure avatar and name are vertically centered */
+  width: 50px;
+  margin-top: 4px; /* Add slight spacing between avatar and bubble */
+  transition: margin-top 0.3s ease, justify-content 0.3s ease; /* Smooth transition for height changes */
+}
+
+.avatar-image {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 4px;
+}
+
+.name {
+  font-size: 12px;
+  color: #555;
+  text-align: center;
+  word-break: break-word;
+  width: 50px;
+}
+
+/* Message Bubble */
+.content-bubble {
+  max-width: 80%;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  padding: 12px 16px;
+  border-radius: 12px;
+  position: relative;
+  background-color: var(--user-bubble, #dcf8c6); /* Default for user */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 8px; /* Add spacing between bubble and tail */
+}
+
+.message.assistant .content-bubble {
+  background-color: var(--assistant-bubble, #ffffff); /* Default for assistant */
+}
+
+
+/* Message Content */
+.content {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Message Status */
+.status {
+  font-size: 12px;
+  color: #888;
+  margin-top: 4px;
+}
+
+.error-indicator {
+  color: red;
+  font-weight: bold;
+}

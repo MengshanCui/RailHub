@@ -2,6 +2,8 @@
 
 RailHub brings the Rutgers Rail Program website and its railway document assistant into one application. The React site presents research, publications, members, teaching, resources, and news. Its **Ask RailHub** page uses the FastAPI retrieval-augmented generation service to answer questions from a ChromaDB collection.
 
+The [Check-on-Track source export](check-on-track/) contains the collaborative project with its original React client and FastAPI account, file and chat modules. The RailHub application at the repository root is the standalone RAG and Harness demo.
+
 Use synthetic or approved documents for demos. Keep local documents, vector stores, session history, and credentials private. Lab content and images retain their original attribution.
 
 ---

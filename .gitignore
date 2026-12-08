@@ -37,3 +37,18 @@ node_modules/
 
 # Local evaluation output
 /experiments/local/
+
+# Check-on-Track machine-specific state
+/check-on-track/backend/uploads/
+/check-on-track/backend/instance/
+/check-on-track/backend/logs/
+/check-on-track/backend/data/
+/check-on-track/backend/rawData/
+/check-on-track/**/chroma_db/
+/check-on-track/**/localChroma_db/
+/check-on-track/**/paperChroma_db/
+/check-on-track/infoGetter/info/
+/check-on-track/infoGetter/output/
+/check-on-track/railsInput/
+*.key
+*.pem

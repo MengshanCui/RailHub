@@ -1,0 +1,134 @@
+/* 通知容器 */
+.notification-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10000; /* 提高层级 */
+  max-width: 400px;
+  overflow: hidden;
+  isolation: isolate; /* 创建独立层叠上下文 */
+  will-change: transform; /* 提升为单独合成层 */
+  pointer-events: none; /* 允许穿透点击 */
+}
+
+/* 通知样式 */
+.notification {
+  position: relative;
+  opacity: 0;
+  transform: translateX(120%) scale(1); /* 明确指定缩放值 */
+  min-width: 300px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  color: #333; /* 简约风格的深灰色文字 */
+  border-radius: 8px;
+  background: #f9f9f9; /* 柔和的浅灰色背景 */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* 轻微的阴影效果 */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  font-size: 16px; /* 增大字体 */
+  font-weight: 500; /* 中等字体粗细 */
+  pointer-events: auto; /* 恢复通知区域的交互 */
+  animation: slideIn 0.4s forwards; /* 使用关键帧动画 */
+}
+
+/* 显示通知 */
+.notification.show {
+  animation: none; /* 移除过渡属性，避免重复动画 */
+}
+
+/* 隐藏通知 */
+.notification.hide {
+  animation: slideOut 0.4s forwards;
+}
+
+/* 类型颜色 */
+.notification.success {
+  background: #e8f5e9; /* 柔和的绿色背景 */
+  border-left: 6px solid #66bb6a; /* 绿色边框 */
+  color: #2e7d32; /* 深绿色文字 */
+}
+
+.notification.error {
+  background: #ffebee; /* 柔和的红色背景 */
+  border-left: 6px solid #ef5350; /* 红色边框 */
+  color: #b71c1c; /* 深红色文字 */
+}
+
+.notification.warning {
+  background: #fff8e1; /* 柔和的黄色背景 */
+  border-left: 6px solid #ffa726; /* 黄色边框 */
+  color: #e65100; /* 深黄色文字 */
+}
+
+.notification.info {
+  background: #e3f2fd; /* 柔和的蓝色背景 */
+  border-left: 6px solid #42a5f5; /* 蓝色边框 */
+  color: #0d47a1; /* 深蓝色文字 */
+}
+
+/* 进度条动画 */
+.notification::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px; /* 简约风格的进度条高度 */
+  background: rgba(0, 0, 0, 0.1); /* 浅灰色进度条 */
+  width: 100%;
+  transform: scaleX(1);
+  transform-origin: left;
+  transition: transform linear;
+}
+
+.notification[data-autoclose]::after {
+  animation: progress linear forwards;
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* 关闭按钮 */
+.notification .close-btn {
+  margin-left: 24px;
+  font-size: 20px;
+  font-weight: 300;
+  opacity: 0.6;
+  color: #333; /* 深灰色关闭按钮 */
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.notification .close-btn:hover {
+  opacity: 1;
+  transform: scale(1.2); /* 鼠标悬停时放大 */
+}
+
+/* 动画效果 */
+@keyframes slideIn {
+  0% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOut {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+}
