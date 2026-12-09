@@ -37,6 +37,8 @@ node_modules/
 
 # Local evaluation output
 /experiments/local/
+/local_state/
+/test-results/
 
 # Check-on-Track machine-specific state
 /check-on-track/backend/uploads/

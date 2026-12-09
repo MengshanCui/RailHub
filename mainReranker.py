@@ -519,49 +519,112 @@
 #
 # mainReranker.py
 
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
-import torch
-import logging
 import os
+import threading
+import importlib.metadata
+import json
+import math
+from pathlib import Path
 
-# 初始化日志
-logger = logging.getLogger(__name__)
-
-# ✅ 可替换成你喜欢的 rerank 模型（bge-reranker / ms-marco 等）
-#
 MODEL_NAME = os.environ.get("RAG_RERANKER_MODEL", "BAAI/bge-reranker-large")
+_models = {}
+_model_lock = threading.Lock()
 
 
-# ✅ 加载 tokenizer 和模型（建议放在模块级别避免每次都加载）
-tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME)
+def reranker_readiness(model_name):
+    """Inspect local prerequisites without importing torch or downloading files."""
+    missing = []
+    for dependency in ("torch", "transformers", "huggingface-hub"):
+        try:
+            importlib.metadata.version(dependency)
+        except importlib.metadata.PackageNotFoundError:
+            missing.append(dependency)
+    if missing:
+        return {"ready": False, "status": "RERANKER_DEPENDENCY_UNAVAILABLE", "missing_dependencies": missing}
+    folder = Path(model_name).expanduser()
+    if not folder.is_dir():
+        try:
+            from huggingface_hub import try_to_load_from_cache
+            config = try_to_load_from_cache(model_name, "config.json")
+            folder = Path(config).parent if isinstance(config, str) else None
+        except Exception:
+            folder = None
+    if folder is None or not (folder / "config.json").is_file():
+        return {"ready": False, "status": "RERANKER_WEIGHTS_UNAVAILABLE"}
+    token_files = ("tokenizer.json", "sentencepiece.bpe.model", "spiece.model", "vocab.txt")
+    if not any((folder / name).is_file() for name in token_files):
+        return {"ready": False, "status": "RERANKER_TOKENIZER_UNAVAILABLE"}
+    weights = [folder / name for name in ("model.safetensors", "pytorch_model.bin") if (folder / name).is_file()]
+    for name in ("model.safetensors.index.json", "pytorch_model.bin.index.json"):
+        index = folder / name
+        if not index.is_file():
+            continue
+        try:
+            shards = set(json.loads(index.read_text())["weight_map"].values())
+            if shards and all((folder / name).is_file() for name in shards):
+                weights.extend(folder / name for name in shards)
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    if not weights:
+        return {"ready": False, "status": "RERANKER_WEIGHTS_UNAVAILABLE"}
+    # A Git LFS pointer is not the model it names.
+    try:
+        for path in weights:
+            with path.open("rb") as stream:
+                if stream.read(80).startswith(b"version https://git-lfs.github.com/spec/"):
+                    return {"ready": False, "status": "RERANKER_WEIGHTS_UNAVAILABLE"}
+    except OSError:
+        return {"ready": False, "status": "RERANKER_WEIGHTS_UNAVAILABLE"}
+    return {"ready": True, "status": "local_prerequisites_available", "execution_tested": False}
 
-# ✅ 可选使用 GPU（如果可用）
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-model = model.to(device)
 
-# ✅ 主 rerank 逻辑
-def format_docs(docs, query):
+def _score_pairs(query, texts, model_name):
+    """Import and load the selected model only when reranking is requested."""
+    import torch
+    from transformers import AutoTokenizer, AutoModelForSequenceClassification
+
+    with _model_lock:
+        if model_name not in _models:
+            tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
+            model = AutoModelForSequenceClassification.from_pretrained(model_name, local_files_only=True)
+            device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+            model.to(device).eval()
+            _models[model_name] = (tokenizer, model, device)
+        tokenizer, model, device = _models[model_name]
+        inputs = tokenizer([query] * len(texts), texts, return_tensors="pt",
+                           padding=True, truncation=True, max_length=512).to(device)
+        with torch.no_grad():
+            return model(**inputs).logits.reshape(-1).detach().cpu().tolist()
+
+
+def rerank_documents(docs, query, top_k=2, model_name=None, *, scorer=None):
+    """Return ranked copies retaining IDs, sources, distances, and model scores."""
     if not docs:
-        return ""
+        return []
+    records = [dict(doc) if isinstance(doc, dict) else
+               {"text": doc.page_content, "metadata": dict(getattr(doc, "metadata", {}))} for doc in docs]
+    texts = [row["text"] for row in records]
+    scores = (scorer(query, texts) if scorer is not None else
+              _score_pairs(query, texts, model_name or MODEL_NAME))
+    if len(scores) != len(records):
+        raise ValueError("Reranker returned a different number of scores")
+    if any(not math.isfinite(float(score)) for score in scores):
+        raise ValueError("Reranker returned a nonfinite score")
+    ranked = sorted(zip(records, scores), key=lambda item: -float(item[1]))
+    result, seen = [], set()
+    for record, score in ranked:
+        if record["text"] in seen:
+            continue
+        seen.add(record["text"])
+        record["rerank_score"] = float(score)
+        record["rank"] = len(result) + 1
+        result.append(record)
+        if len(result) >= top_k:
+            break
+    return result
 
-    # 构造输入对：query + doc 内容
-    inputs = [f"{query} [SEP] {doc.page_content}" for doc in docs]
 
-    # Tokenization
-    encodings = tokenizer(inputs, return_tensors="pt", padding=True, truncation=True).to(device)
-
-    # 推理获取 logits
-    with torch.no_grad():
-        outputs = model(**encodings).logits.squeeze(-1)
-
-    # 排序 + 拼接文本（最多返回 top 2）
-    sorted_docs = sorted(zip(docs, outputs), key=lambda x: -x[1].item())
-
-    # for score, doc in sorted_docs:
-    #     logger.info(f"[RERANK] score: {score.item():.4f} | content: {doc.page_content[:80]}...")
-    for doc, score in sorted_docs:
-        logger.info(f"[RERANK] score: {score.item():.4f} | content: {doc.page_content[:80]}...")
-
-    return "\n\n".join(doc.page_content for doc, _ in sorted_docs[:2])
+def format_docs(docs, query):
+    """Compatibility wrapper for the original LCEL RAG chain."""
+    return "\n\n".join(row["text"] for row in rerank_documents(docs, query, top_k=2))
 

@@ -1,0 +1,1411 @@
+{
+  "evidence_kind": "actual-http-execution",
+  "browser_click_verification": "not_performed",
+  "live_provider_success_claim": false,
+  "factual_accuracy_claim": false,
+  "health": {
+    "live": {
+      "status": "live",
+      "deployment": "local-single-user"
+    },
+    "ready_status_code": 503,
+    "ready": {
+      "ready": false,
+      "knowledge": {
+        "ready": false,
+        "status": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+        "error": {
+          "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+          "message": "The configured knowledge index does not exist.",
+          "retryable": false,
+          "details": {}
+        },
+        "index_ready": false,
+        "capabilities": {
+          "metadata_read": false,
+          "vector_search": false,
+          "rerank": "not_checked"
+        },
+        "provider_probe": "not_performed",
+        "collection_name": "demo_cleaned",
+        "collection_count": null,
+        "corpus_snapshot_id": null,
+        "index_manifest_id": null,
+        "embedding_identity": "unverified",
+        "resolved_persist_path": "/workspace/scratch/ef666ec99117/railhub/chromaDB",
+        "execution_mode": "live"
+      },
+      "model_configured": false,
+      "execution_worker_owned_here": true
+    }
+  },
+  "page_routes": {
+    "/": {
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "spa_html_present": true
+    },
+    "/chat": {
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "spa_html_present": true
+    },
+    "/harness": {
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "spa_html_present": true
+    },
+    "/harness/knowledge": {
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "spa_html_present": true
+    },
+    "/harness/tests": {
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "spa_html_present": true
+    },
+    "/harness/compare": {
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "spa_html_present": true
+    },
+    "/harness/code-tasks": {
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "spa_html_present": true
+    }
+  },
+  "knowledge": {
+    "ready": false,
+    "status": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+    "error": {
+      "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+      "message": "The configured knowledge index does not exist.",
+      "retryable": false,
+      "details": {}
+    },
+    "index_ready": false,
+    "capabilities": {
+      "metadata_read": false,
+      "vector_search": false,
+      "rerank": "not_checked"
+    },
+    "provider_probe": "not_performed",
+    "collection_name": "demo_cleaned",
+    "collection_count": null,
+    "corpus_snapshot_id": null,
+    "index_manifest_id": null,
+    "embedding_identity": "unverified",
+    "resolved_persist_path": "/workspace/scratch/ef666ec99117/railhub/chromaDB",
+    "execution_mode": "live"
+  },
+  "request": {
+    "input": "Who is Professor Xiang Liu?",
+    "session_id": "acceptance-b534c9719da044cca27b9acbc03686e1",
+    "idempotency_key": "capture-0196276a5767497cbe3da61c062ad4c0"
+  },
+  "run": {
+    "run_id": "run_6491119d2d5541b6aa92762a9e908e3e",
+    "session_id": "acceptance-b534c9719da044cca27b9acbc03686e1",
+    "input": "Who is Professor Xiang Liu?",
+    "mode": "agent",
+    "execution_mode": "live",
+    "status": "failed",
+    "outcome": null,
+    "answer": null,
+    "citations": [],
+    "error": {
+      "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+      "details": {},
+      "message": "The configured knowledge index does not exist.",
+      "retryable": false
+    },
+    "config_snapshot_id": "config_700978445f8f32e7cb0cb1bab05b6f9b3e3f97a56cb3294b927c263cf255c063",
+    "parent_run_id": null,
+    "idempotency_key": "capture-0196276a5767497cbe3da61c062ad4c0",
+    "created_at": "2026-12-09T00:00:11.063+00:00",
+    "updated_at": "2026-12-09T00:00:11.104+00:00",
+    "started_at": "2026-12-09T00:00:11.079+00:00",
+    "finished_at": "2026-12-09T00:00:11.104+00:00",
+    "terminal_seq": 5,
+    "last_seq": 5,
+    "attempt": 1,
+    "cancel_requested": false,
+    "worker_id": "worker_5_504796f6",
+    "usage": {
+      "calls_with_usage": 0,
+      "cost": null,
+      "input_tokens": 0,
+      "model_calls": 0,
+      "output_tokens": 0,
+      "recorded_input_tokens": 0,
+      "recorded_output_tokens": 0,
+      "recorded_total_tokens": 0,
+      "tool_calls": 0,
+      "total_tokens": 0
+    },
+    "config_snapshot": {
+      "code_files": {
+        "main.py": "ed5e58e58f296a2179c446eeeb03d6c9efe0dca3b8d8e89d946b37de090f0222",
+        "mainReranker.py": "963499ab7de659fff85c4beb8ff4ce977714bdef197655808886c4120a1b36e2",
+        "railhub_runtime/__init__.py": "3d08704a19e084602021c7971e34244f76b2d697b3cfa79a3fad93981094e502",
+        "railhub_runtime/__main__.py": "edbdda3de817732ed1771d8c00ae1cdd7bc60efd223b14a90d4f057cfb67df48",
+        "railhub_runtime/api.py": "06a2226cf4c8ba77ed590ec685404372cbacd4a8eb3cbec6fa16cadd1627ab51",
+        "railhub_runtime/contracts.py": "3128fba32cf48ead13e72a9a3b0b0fffb0371cf2769d86635535399bafe3dc98",
+        "railhub_runtime/evaluation.py": "4eaa0f75e26214ecd97cc7e50d89391c7b75069c9fbe69791bdb3d9accb4b9ea",
+        "railhub_runtime/knowledge.py": "ba364879f8aa9cfb7f42018e3a221d4d84d3e5577efb85a0ddeedd0921ec9c48",
+        "railhub_runtime/model.py": "994e79005b60fd7fcb0ea8b8a984407782ee8752fa5d40a54a10bceb18657481",
+        "railhub_runtime/runtime.py": "213dcf2593ff1e845aee4c5b817f28587dac26796535c6b650ef751f557bad6a",
+        "railhub_runtime/settings.py": "ad438b6cb92f1eadea1ad284069a98835429ce1ef7017868496b81f54f293ddb",
+        "railhub_runtime/store.py": "f98245fb91b18521e99d731d070a50ceeb4e9bea1f76cf509ae4493a51080303",
+        "railhub_runtime/tools.py": "3bd4764485f12d9cd76af547603b145e1f4fff1037526cab4af6c9b4772347b6",
+        "railhub_runtime/worker.py": "66decec8deca8bf577124543bdede0cb11d9a23fd9f3ed6d8e08b676f6931f06"
+      },
+      "code_hash": "1b450359cfb549bb12df1fd029c0391979803fd7d35a4d23d71cab2aaa69781f",
+      "code_version": "2ede8b811b7453c65e96d29bfa754c3a66002f8f",
+      "config": {
+        "chat_api_base": "https://api.openai.com/v1",
+        "chat_max_output_tokens": 2048,
+        "chat_max_tokens_parameter": "max_completion_tokens",
+        "chat_model": "gpt-4o-mini",
+        "chat_temperature": null,
+        "chroma_directory": "/workspace/scratch/ef666ec99117/railhub/chromaDB",
+        "collection_name": "demo_cleaned",
+        "context_char_budget": 24000,
+        "database_path": "/workspace/scratch/ef666ec99117/railhub/experiments/local/http-evidence-0bce909a6f7541b1897d5c39e9421061/runtime.sqlite3",
+        "embedding_api_base": "https://api.openai.com/v1",
+        "embedding_dimension": null,
+        "embedding_document_prefix": "",
+        "embedding_model": "text-embedding-3-small",
+        "embedding_normalize": false,
+        "embedding_provider": "openai-compatible",
+        "embedding_query_prefix": "",
+        "embedding_revision": null,
+        "execution_mode": "live",
+        "manifest_path": "/workspace/scratch/ef666ec99117/railhub/chromaDB/demo_cleaned.manifest.json",
+        "max_attempts": 2,
+        "max_model_turns": 8,
+        "max_tool_calls": 12,
+        "repo_root": "/workspace/scratch/ef666ec99117/railhub",
+        "reranker_enabled": true,
+        "reranker_model": "BAAI/bge-reranker-large",
+        "run_timeout_seconds": 120.0,
+        "tool_timeout_seconds": 30.0
+      },
+      "config_hash": "a7b2d7f03709362f6bcfeebed1ba94491209087bfd7a3827a3a49807112b8bb6",
+      "corpus_snapshot_id": null,
+      "dependency_files": {
+        "requirements-runtime.lock.txt": "fd58e1a3ffa0e8076e41047aa166e97d14a2e9ac8004a3714e7ddfd28f59a600",
+        "requirements-runtime.txt": "5b72ed3b9820835f02b367618d932222ae16cefabcedaa8db330291b857ae4a4",
+        "requirements.txt": "e26c999b8b2b2371b38c3c58524f5d93947ccad4e673e60bead4d6f7bc2c3d1c"
+      },
+      "dependency_hash": "0f961054e64248bd2d726df310c03daa578c2172aaed65fa133105f43abebfba",
+      "dirty": true,
+      "embedding": {
+        "api_base": "https://api.openai.com/v1",
+        "dimension": null,
+        "document_prefix": "",
+        "model": "text-embedding-3-small",
+        "normalize": false,
+        "provider": "openai-compatible",
+        "query_prefix": "",
+        "revision": null
+      },
+      "execution_mode": "live",
+      "index_manifest_id": null,
+      "legacy_prompt_hash": "4cdcad8731dff45190899b936afcbdcea1932eb04531c7f51c8c906d207b91ff",
+      "manifest_file_hash": null,
+      "manifest_state": "missing",
+      "prompt_hash": "213dcf2593ff1e845aee4c5b817f28587dac26796535c6b650ef751f557bad6a",
+      "prompt_version": "railhub-chat-agent-v1",
+      "repository_commit": "2ede8b811b7453c65e96d29bfa754c3a66002f8f",
+      "retrieval_version": "chroma-distance-rerank-v1",
+      "schema_version": 1,
+      "tool_schema_hash": "3bd4764485f12d9cd76af547603b145e1f4fff1037526cab4af6c9b4772347b6",
+      "tool_schema_version": "railhub-read-tools-v1"
+    },
+    "evaluation_status": "not_evaluated",
+    "knowledge_required": true,
+    "evidence": [],
+    "latest_evaluation": null,
+    "previous_evaluation": null,
+    "can_resume": false,
+    "resume_reason": "Only an interrupted run can resume."
+  },
+  "events": [
+    {
+      "run_id": "run_6491119d2d5541b6aa92762a9e908e3e",
+      "seq": 1,
+      "type": "run.created",
+      "timestamp": "2026-12-09T00:00:11.063+00:00",
+      "step_id": null,
+      "parent_step_id": null,
+      "tool_call_id": null,
+      "attempt": 1,
+      "payload": {
+        "execution_mode": "live",
+        "mode": "agent"
+      },
+      "schema_version": 1,
+      "event_id": "run_6491119d2d5541b6aa92762a9e908e3e:1"
+    },
+    {
+      "run_id": "run_6491119d2d5541b6aa92762a9e908e3e",
+      "seq": 2,
+      "type": "run.started",
+      "timestamp": "2026-12-09T00:00:11.079+00:00",
+      "step_id": null,
+      "parent_step_id": null,
+      "tool_call_id": null,
+      "attempt": 1,
+      "payload": {
+        "worker_id": "worker_5_504796f6"
+      },
+      "schema_version": 1,
+      "event_id": "run_6491119d2d5541b6aa92762a9e908e3e:2"
+    },
+    {
+      "run_id": "run_6491119d2d5541b6aa92762a9e908e3e",
+      "seq": 3,
+      "type": "preflight.started",
+      "timestamp": "2026-12-09T00:00:11.091+00:00",
+      "step_id": null,
+      "parent_step_id": null,
+      "tool_call_id": null,
+      "attempt": 1,
+      "payload": {
+        "knowledge_required": true
+      },
+      "schema_version": 1,
+      "event_id": "run_6491119d2d5541b6aa92762a9e908e3e:3"
+    },
+    {
+      "run_id": "run_6491119d2d5541b6aa92762a9e908e3e",
+      "seq": 4,
+      "type": "preflight.failed",
+      "timestamp": "2026-12-09T00:00:11.099+00:00",
+      "step_id": null,
+      "parent_step_id": null,
+      "tool_call_id": null,
+      "attempt": 1,
+      "payload": {
+        "error": {
+          "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+          "details": {},
+          "message": "The configured knowledge index does not exist.",
+          "retryable": false
+        }
+      },
+      "schema_version": 1,
+      "event_id": "run_6491119d2d5541b6aa92762a9e908e3e:4"
+    },
+    {
+      "run_id": "run_6491119d2d5541b6aa92762a9e908e3e",
+      "seq": 5,
+      "type": "run.failed",
+      "timestamp": "2026-12-09T00:00:11.104+00:00",
+      "step_id": null,
+      "parent_step_id": null,
+      "tool_call_id": null,
+      "attempt": 1,
+      "payload": {
+        "error": {
+          "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+          "details": {},
+          "message": "The configured knowledge index does not exist.",
+          "retryable": false
+        },
+        "outcome": null,
+        "status": "failed",
+        "usage": {
+          "calls_with_usage": 0,
+          "cost": null,
+          "input_tokens": 0,
+          "model_calls": 0,
+          "output_tokens": 0,
+          "recorded_input_tokens": 0,
+          "recorded_output_tokens": 0,
+          "recorded_total_tokens": 0,
+          "tool_calls": 0,
+          "total_tokens": 0
+        }
+      },
+      "schema_version": 1,
+      "event_id": "run_6491119d2d5541b6aa92762a9e908e3e:5"
+    }
+  ],
+  "evaluation": {
+    "evaluation_id": "eval_25c402b0dd5341e4802fd95d129d77ee",
+    "run_id": "run_6491119d2d5541b6aa92762a9e908e3e",
+    "status": "completed",
+    "grader_version": "railhub-deterministic-v1:f91d064a8ea9aa3f",
+    "created_at": "2026-12-09T00:00:11.146905+00:00",
+    "started_at": "2026-12-09T00:00:11.199542+00:00",
+    "finished_at": "2026-12-09T00:00:11.204454+00:00",
+    "evaluated_terminal_seq": 5,
+    "evaluated_run_status": "failed",
+    "assertions": [],
+    "checks": [
+      {
+        "detail": {
+          "status": "failed",
+          "terminal_seq": 5
+        },
+        "name": "terminal_event_matches_state",
+        "passed": true
+      },
+      {
+        "detail": {
+          "events": 5
+        },
+        "name": "contiguous_event_sequence",
+        "passed": true
+      },
+      {
+        "detail": {
+          "unresolved": []
+        },
+        "name": "tool_requests_have_results",
+        "passed": true
+      },
+      {
+        "detail": {
+          "invalid": []
+        },
+        "name": "citation_ids_exist",
+        "passed": true
+      },
+      {
+        "detail": "Not applicable without a factual answered/partial outcome. Existence does not establish support.",
+        "name": "factual_answer_has_citations",
+        "passed": null
+      },
+      {
+        "detail": {
+          "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+          "details": {},
+          "message": "The configured knowledge index does not exist.",
+          "retryable": false
+        },
+        "name": "execution_completed",
+        "passed": false
+      }
+    ],
+    "grading_kind": "mechanical",
+    "limitations": [
+      "Mechanical checks do not establish answer correctness.",
+      "Deterministic phrase/source assertions are limited to the annotated rubric; semantic entailment is not graded."
+    ],
+    "metrics": {
+      "cost": null,
+      "execution_seconds": 0.025,
+      "model_calls": 0,
+      "queue_seconds": 0.016,
+      "tool_calls": 0,
+      "usage": {
+        "calls_with_usage": 0,
+        "cost": null,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0,
+        "recorded_input_tokens": 0,
+        "recorded_output_tokens": 0,
+        "recorded_total_tokens": 0,
+        "tool_calls": 0,
+        "total_tokens": 0
+      }
+    },
+    "passed": null,
+    "score": null,
+    "semantic_support": null,
+    "error": null
+  },
+  "rerun": {
+    "run_id": "run_cc3c1d895320479297acb9aebe787d9c",
+    "session_id": "session_d10b5c9235974f12930a79a1470ef072",
+    "input": "Who is Professor Xiang Liu?",
+    "mode": "agent",
+    "execution_mode": "live",
+    "status": "failed",
+    "outcome": null,
+    "answer": null,
+    "citations": [],
+    "error": {
+      "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+      "details": {},
+      "message": "The configured knowledge index does not exist.",
+      "retryable": false
+    },
+    "config_snapshot_id": "config_700978445f8f32e7cb0cb1bab05b6f9b3e3f97a56cb3294b927c263cf255c063",
+    "parent_run_id": "run_6491119d2d5541b6aa92762a9e908e3e",
+    "idempotency_key": null,
+    "created_at": "2026-12-09T00:00:11.220+00:00",
+    "updated_at": "2026-12-09T00:00:11.327+00:00",
+    "started_at": "2026-12-09T00:00:11.310+00:00",
+    "finished_at": "2026-12-09T00:00:11.327+00:00",
+    "terminal_seq": 5,
+    "last_seq": 5,
+    "attempt": 1,
+    "cancel_requested": false,
+    "worker_id": "worker_5_504796f6",
+    "usage": {
+      "calls_with_usage": 0,
+      "cost": null,
+      "input_tokens": 0,
+      "model_calls": 0,
+      "output_tokens": 0,
+      "recorded_input_tokens": 0,
+      "recorded_output_tokens": 0,
+      "recorded_total_tokens": 0,
+      "tool_calls": 0,
+      "total_tokens": 0
+    },
+    "config_snapshot": {
+      "code_files": {
+        "main.py": "ed5e58e58f296a2179c446eeeb03d6c9efe0dca3b8d8e89d946b37de090f0222",
+        "mainReranker.py": "963499ab7de659fff85c4beb8ff4ce977714bdef197655808886c4120a1b36e2",
+        "railhub_runtime/__init__.py": "3d08704a19e084602021c7971e34244f76b2d697b3cfa79a3fad93981094e502",
+        "railhub_runtime/__main__.py": "edbdda3de817732ed1771d8c00ae1cdd7bc60efd223b14a90d4f057cfb67df48",
+        "railhub_runtime/api.py": "06a2226cf4c8ba77ed590ec685404372cbacd4a8eb3cbec6fa16cadd1627ab51",
+        "railhub_runtime/contracts.py": "3128fba32cf48ead13e72a9a3b0b0fffb0371cf2769d86635535399bafe3dc98",
+        "railhub_runtime/evaluation.py": "4eaa0f75e26214ecd97cc7e50d89391c7b75069c9fbe69791bdb3d9accb4b9ea",
+        "railhub_runtime/knowledge.py": "ba364879f8aa9cfb7f42018e3a221d4d84d3e5577efb85a0ddeedd0921ec9c48",
+        "railhub_runtime/model.py": "994e79005b60fd7fcb0ea8b8a984407782ee8752fa5d40a54a10bceb18657481",
+        "railhub_runtime/runtime.py": "213dcf2593ff1e845aee4c5b817f28587dac26796535c6b650ef751f557bad6a",
+        "railhub_runtime/settings.py": "ad438b6cb92f1eadea1ad284069a98835429ce1ef7017868496b81f54f293ddb",
+        "railhub_runtime/store.py": "f98245fb91b18521e99d731d070a50ceeb4e9bea1f76cf509ae4493a51080303",
+        "railhub_runtime/tools.py": "3bd4764485f12d9cd76af547603b145e1f4fff1037526cab4af6c9b4772347b6",
+        "railhub_runtime/worker.py": "66decec8deca8bf577124543bdede0cb11d9a23fd9f3ed6d8e08b676f6931f06"
+      },
+      "code_hash": "1b450359cfb549bb12df1fd029c0391979803fd7d35a4d23d71cab2aaa69781f",
+      "code_version": "2ede8b811b7453c65e96d29bfa754c3a66002f8f",
+      "config": {
+        "chat_api_base": "https://api.openai.com/v1",
+        "chat_max_output_tokens": 2048,
+        "chat_max_tokens_parameter": "max_completion_tokens",
+        "chat_model": "gpt-4o-mini",
+        "chat_temperature": null,
+        "chroma_directory": "/workspace/scratch/ef666ec99117/railhub/chromaDB",
+        "collection_name": "demo_cleaned",
+        "context_char_budget": 24000,
+        "database_path": "/workspace/scratch/ef666ec99117/railhub/experiments/local/http-evidence-0bce909a6f7541b1897d5c39e9421061/runtime.sqlite3",
+        "embedding_api_base": "https://api.openai.com/v1",
+        "embedding_dimension": null,
+        "embedding_document_prefix": "",
+        "embedding_model": "text-embedding-3-small",
+        "embedding_normalize": false,
+        "embedding_provider": "openai-compatible",
+        "embedding_query_prefix": "",
+        "embedding_revision": null,
+        "execution_mode": "live",
+        "manifest_path": "/workspace/scratch/ef666ec99117/railhub/chromaDB/demo_cleaned.manifest.json",
+        "max_attempts": 2,
+        "max_model_turns": 8,
+        "max_tool_calls": 12,
+        "repo_root": "/workspace/scratch/ef666ec99117/railhub",
+        "reranker_enabled": true,
+        "reranker_model": "BAAI/bge-reranker-large",
+        "run_timeout_seconds": 120.0,
+        "tool_timeout_seconds": 30.0
+      },
+      "config_hash": "a7b2d7f03709362f6bcfeebed1ba94491209087bfd7a3827a3a49807112b8bb6",
+      "corpus_snapshot_id": null,
+      "dependency_files": {
+        "requirements-runtime.lock.txt": "fd58e1a3ffa0e8076e41047aa166e97d14a2e9ac8004a3714e7ddfd28f59a600",
+        "requirements-runtime.txt": "5b72ed3b9820835f02b367618d932222ae16cefabcedaa8db330291b857ae4a4",
+        "requirements.txt": "e26c999b8b2b2371b38c3c58524f5d93947ccad4e673e60bead4d6f7bc2c3d1c"
+      },
+      "dependency_hash": "0f961054e64248bd2d726df310c03daa578c2172aaed65fa133105f43abebfba",
+      "dirty": true,
+      "embedding": {
+        "api_base": "https://api.openai.com/v1",
+        "dimension": null,
+        "document_prefix": "",
+        "model": "text-embedding-3-small",
+        "normalize": false,
+        "provider": "openai-compatible",
+        "query_prefix": "",
+        "revision": null
+      },
+      "execution_mode": "live",
+      "index_manifest_id": null,
+      "legacy_prompt_hash": "4cdcad8731dff45190899b936afcbdcea1932eb04531c7f51c8c906d207b91ff",
+      "manifest_file_hash": null,
+      "manifest_state": "missing",
+      "prompt_hash": "213dcf2593ff1e845aee4c5b817f28587dac26796535c6b650ef751f557bad6a",
+      "prompt_version": "railhub-chat-agent-v1",
+      "repository_commit": "2ede8b811b7453c65e96d29bfa754c3a66002f8f",
+      "retrieval_version": "chroma-distance-rerank-v1",
+      "schema_version": 1,
+      "tool_schema_hash": "3bd4764485f12d9cd76af547603b145e1f4fff1037526cab4af6c9b4772347b6",
+      "tool_schema_version": "railhub-read-tools-v1"
+    },
+    "evaluation_status": "not_evaluated",
+    "knowledge_required": true,
+    "evidence": [],
+    "latest_evaluation": null,
+    "previous_evaluation": null,
+    "can_resume": false,
+    "resume_reason": "Only an interrupted run can resume."
+  },
+  "assertions": {
+    "same_id_on_idempotent_submit": true,
+    "same_record_on_history_read": true,
+    "history_did_not_add_execution_events": true,
+    "sse_replayed_exact_saved_suffix": true,
+    "terminal_seq_drained": true,
+    "rerun_has_new_id_and_parent": true,
+    "rerun_has_new_session": true,
+    "ungrounded_accuracy_not_filled": true
+  },
+  "model_calls_observed": 0,
+  "tool_calls_observed": 0,
+  "baseline": {
+    "test_run_id": "batch_90c89a730a0540c481625a263be18f26",
+    "suite_id": "diagnostic-smoke",
+    "dataset_hash": "53f4878a1e96a3de2397f5eccbcbc640cc2424cb966ae8011ac54e028d5ba0bb",
+    "execution_mode": "live",
+    "status": "completed",
+    "created_at": "2026-12-09T00:00:11.366239+00:00",
+    "finished_at": "2026-12-09T00:00:12.151308+00:00",
+    "idempotency_key": null,
+    "grader_version": "railhub-deterministic-v1:f91d064a8ea9aa3f",
+    "config_snapshot": {
+      "code_files": {
+        "main.py": "ed5e58e58f296a2179c446eeeb03d6c9efe0dca3b8d8e89d946b37de090f0222",
+        "mainReranker.py": "963499ab7de659fff85c4beb8ff4ce977714bdef197655808886c4120a1b36e2",
+        "railhub_runtime/__init__.py": "3d08704a19e084602021c7971e34244f76b2d697b3cfa79a3fad93981094e502",
+        "railhub_runtime/__main__.py": "edbdda3de817732ed1771d8c00ae1cdd7bc60efd223b14a90d4f057cfb67df48",
+        "railhub_runtime/api.py": "06a2226cf4c8ba77ed590ec685404372cbacd4a8eb3cbec6fa16cadd1627ab51",
+        "railhub_runtime/contracts.py": "3128fba32cf48ead13e72a9a3b0b0fffb0371cf2769d86635535399bafe3dc98",
+        "railhub_runtime/evaluation.py": "4eaa0f75e26214ecd97cc7e50d89391c7b75069c9fbe69791bdb3d9accb4b9ea",
+        "railhub_runtime/knowledge.py": "ba364879f8aa9cfb7f42018e3a221d4d84d3e5577efb85a0ddeedd0921ec9c48",
+        "railhub_runtime/model.py": "994e79005b60fd7fcb0ea8b8a984407782ee8752fa5d40a54a10bceb18657481",
+        "railhub_runtime/runtime.py": "213dcf2593ff1e845aee4c5b817f28587dac26796535c6b650ef751f557bad6a",
+        "railhub_runtime/settings.py": "ad438b6cb92f1eadea1ad284069a98835429ce1ef7017868496b81f54f293ddb",
+        "railhub_runtime/store.py": "f98245fb91b18521e99d731d070a50ceeb4e9bea1f76cf509ae4493a51080303",
+        "railhub_runtime/tools.py": "3bd4764485f12d9cd76af547603b145e1f4fff1037526cab4af6c9b4772347b6",
+        "railhub_runtime/worker.py": "66decec8deca8bf577124543bdede0cb11d9a23fd9f3ed6d8e08b676f6931f06"
+      },
+      "code_hash": "1b450359cfb549bb12df1fd029c0391979803fd7d35a4d23d71cab2aaa69781f",
+      "code_version": "2ede8b811b7453c65e96d29bfa754c3a66002f8f",
+      "config": {
+        "chat_api_base": "https://api.openai.com/v1",
+        "chat_max_output_tokens": 2048,
+        "chat_max_tokens_parameter": "max_completion_tokens",
+        "chat_model": "gpt-4o-mini",
+        "chat_temperature": null,
+        "chroma_directory": "/workspace/scratch/ef666ec99117/railhub/chromaDB",
+        "collection_name": "demo_cleaned",
+        "context_char_budget": 24000,
+        "database_path": "/workspace/scratch/ef666ec99117/railhub/experiments/local/http-evidence-0bce909a6f7541b1897d5c39e9421061/runtime.sqlite3",
+        "embedding_api_base": "https://api.openai.com/v1",
+        "embedding_dimension": null,
+        "embedding_document_prefix": "",
+        "embedding_model": "text-embedding-3-small",
+        "embedding_normalize": false,
+        "embedding_provider": "openai-compatible",
+        "embedding_query_prefix": "",
+        "embedding_revision": null,
+        "execution_mode": "live",
+        "manifest_path": "/workspace/scratch/ef666ec99117/railhub/chromaDB/demo_cleaned.manifest.json",
+        "max_attempts": 2,
+        "max_model_turns": 8,
+        "max_tool_calls": 12,
+        "repo_root": "/workspace/scratch/ef666ec99117/railhub",
+        "reranker_enabled": true,
+        "reranker_model": "BAAI/bge-reranker-large",
+        "run_timeout_seconds": 120.0,
+        "tool_timeout_seconds": 30.0
+      },
+      "config_hash": "a7b2d7f03709362f6bcfeebed1ba94491209087bfd7a3827a3a49807112b8bb6",
+      "corpus_snapshot_id": null,
+      "dependency_files": {
+        "requirements-runtime.lock.txt": "fd58e1a3ffa0e8076e41047aa166e97d14a2e9ac8004a3714e7ddfd28f59a600",
+        "requirements-runtime.txt": "5b72ed3b9820835f02b367618d932222ae16cefabcedaa8db330291b857ae4a4",
+        "requirements.txt": "e26c999b8b2b2371b38c3c58524f5d93947ccad4e673e60bead4d6f7bc2c3d1c"
+      },
+      "dependency_hash": "0f961054e64248bd2d726df310c03daa578c2172aaed65fa133105f43abebfba",
+      "dirty": true,
+      "embedding": {
+        "api_base": "https://api.openai.com/v1",
+        "dimension": null,
+        "document_prefix": "",
+        "model": "text-embedding-3-small",
+        "normalize": false,
+        "provider": "openai-compatible",
+        "query_prefix": "",
+        "revision": null
+      },
+      "execution_mode": "live",
+      "index_manifest_id": null,
+      "legacy_prompt_hash": "4cdcad8731dff45190899b936afcbdcea1932eb04531c7f51c8c906d207b91ff",
+      "manifest_file_hash": null,
+      "manifest_state": "missing",
+      "prompt_hash": "213dcf2593ff1e845aee4c5b817f28587dac26796535c6b650ef751f557bad6a",
+      "prompt_version": "railhub-chat-agent-v1",
+      "repository_commit": "2ede8b811b7453c65e96d29bfa754c3a66002f8f",
+      "retrieval_version": "chroma-distance-rerank-v1",
+      "schema_version": 1,
+      "tool_schema_hash": "3bd4764485f12d9cd76af547603b145e1f4fff1037526cab4af6c9b4772347b6",
+      "tool_schema_version": "railhub-read-tools-v1"
+    },
+    "dataset_version": "1",
+    "planned_count": 3,
+    "summary": {
+      "passed": 0,
+      "failed": 0,
+      "execution_failed": 3,
+      "grader_error": 0,
+      "not_run": 0,
+      "not_evaluated": 0,
+      "running": 0,
+      "checked_unscored": 0,
+      "graded_count": 0,
+      "planned_count": 3,
+      "graded_case_pass_rate": null,
+      "known_passes_of_planned": {
+        "numerator": 0,
+        "denominator": 3
+      },
+      "executed_count": 3,
+      "grading_coverage": 0.0
+    },
+    "results": [
+      {
+        "case_id": "greeting",
+        "case_hash": "85a398bc87e76cb37cf481f36b39024a7f092ac055792dc5ddd7742d393afd5f",
+        "input": "Hello",
+        "status": "execution_failed",
+        "run_status": "failed",
+        "run_id": "run_775c4795f7c0493b930289501ddfee6d",
+        "evaluation_id": "eval_e9a1979264f941cf9cc2dca54d260612",
+        "evaluation_status": "completed",
+        "score": null,
+        "passed": null,
+        "answer": null,
+        "error": {
+          "code": "MODEL_NOT_CONFIGURED",
+          "details": {},
+          "message": "Set OPENAI_API_KEY to enable live model calls.",
+          "retryable": false
+        }
+      },
+      {
+        "case_id": "xiang-liu",
+        "case_hash": "d509c3454153d18a321c0a8013c2aa8c5dcf34f2e711b0407d64534e3fc63058",
+        "input": "Who is Professor Xiang Liu?",
+        "status": "execution_failed",
+        "run_status": "failed",
+        "run_id": "run_d05d9c33af1248169114fc465c1525dc",
+        "evaluation_id": "eval_2278c0694b06482586f4c7828c6d6b48",
+        "evaluation_status": "completed",
+        "score": null,
+        "passed": null,
+        "answer": null,
+        "error": {
+          "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+          "details": {},
+          "message": "The configured knowledge index does not exist.",
+          "retryable": false
+        }
+      },
+      {
+        "case_id": "rail-research",
+        "case_hash": "ae4f824f3dfdfd6ad0e89a62925ba73ccd4c30b9b95f45929f717aa187035b7e",
+        "input": "What are the main research areas of the Rutgers Rail Program? Cite the knowledge base.",
+        "status": "execution_failed",
+        "run_status": "failed",
+        "run_id": "run_42e7263c05ba4e559ed479af2f8a51e9",
+        "evaluation_id": "eval_068d5d07b99646edb5971d464f8af5a5",
+        "evaluation_status": "completed",
+        "score": null,
+        "passed": null,
+        "answer": null,
+        "error": {
+          "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+          "details": {},
+          "message": "The configured knowledge index does not exist.",
+          "retryable": false
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "test_run_id": "batch_b9a706c00e414802957e25a74cbfd9e1",
+    "suite_id": "diagnostic-smoke",
+    "dataset_hash": "53f4878a1e96a3de2397f5eccbcbc640cc2424cb966ae8011ac54e028d5ba0bb",
+    "execution_mode": "live",
+    "status": "completed",
+    "created_at": "2026-12-09T00:00:12.175349+00:00",
+    "finished_at": "2026-12-09T00:00:12.989872+00:00",
+    "idempotency_key": null,
+    "grader_version": "railhub-deterministic-v1:f91d064a8ea9aa3f",
+    "config_snapshot": {
+      "code_files": {
+        "main.py": "ed5e58e58f296a2179c446eeeb03d6c9efe0dca3b8d8e89d946b37de090f0222",
+        "mainReranker.py": "963499ab7de659fff85c4beb8ff4ce977714bdef197655808886c4120a1b36e2",
+        "railhub_runtime/__init__.py": "3d08704a19e084602021c7971e34244f76b2d697b3cfa79a3fad93981094e502",
+        "railhub_runtime/__main__.py": "edbdda3de817732ed1771d8c00ae1cdd7bc60efd223b14a90d4f057cfb67df48",
+        "railhub_runtime/api.py": "06a2226cf4c8ba77ed590ec685404372cbacd4a8eb3cbec6fa16cadd1627ab51",
+        "railhub_runtime/contracts.py": "3128fba32cf48ead13e72a9a3b0b0fffb0371cf2769d86635535399bafe3dc98",
+        "railhub_runtime/evaluation.py": "4eaa0f75e26214ecd97cc7e50d89391c7b75069c9fbe69791bdb3d9accb4b9ea",
+        "railhub_runtime/knowledge.py": "ba364879f8aa9cfb7f42018e3a221d4d84d3e5577efb85a0ddeedd0921ec9c48",
+        "railhub_runtime/model.py": "994e79005b60fd7fcb0ea8b8a984407782ee8752fa5d40a54a10bceb18657481",
+        "railhub_runtime/runtime.py": "213dcf2593ff1e845aee4c5b817f28587dac26796535c6b650ef751f557bad6a",
+        "railhub_runtime/settings.py": "ad438b6cb92f1eadea1ad284069a98835429ce1ef7017868496b81f54f293ddb",
+        "railhub_runtime/store.py": "f98245fb91b18521e99d731d070a50ceeb4e9bea1f76cf509ae4493a51080303",
+        "railhub_runtime/tools.py": "3bd4764485f12d9cd76af547603b145e1f4fff1037526cab4af6c9b4772347b6",
+        "railhub_runtime/worker.py": "66decec8deca8bf577124543bdede0cb11d9a23fd9f3ed6d8e08b676f6931f06"
+      },
+      "code_hash": "1b450359cfb549bb12df1fd029c0391979803fd7d35a4d23d71cab2aaa69781f",
+      "code_version": "2ede8b811b7453c65e96d29bfa754c3a66002f8f",
+      "config": {
+        "chat_api_base": "https://api.openai.com/v1",
+        "chat_max_output_tokens": 2048,
+        "chat_max_tokens_parameter": "max_completion_tokens",
+        "chat_model": "gpt-4o-mini",
+        "chat_temperature": null,
+        "chroma_directory": "/workspace/scratch/ef666ec99117/railhub/chromaDB",
+        "collection_name": "demo_cleaned",
+        "context_char_budget": 24000,
+        "database_path": "/workspace/scratch/ef666ec99117/railhub/experiments/local/http-evidence-0bce909a6f7541b1897d5c39e9421061/runtime.sqlite3",
+        "embedding_api_base": "https://api.openai.com/v1",
+        "embedding_dimension": null,
+        "embedding_document_prefix": "",
+        "embedding_model": "text-embedding-3-small",
+        "embedding_normalize": false,
+        "embedding_provider": "openai-compatible",
+        "embedding_query_prefix": "",
+        "embedding_revision": null,
+        "execution_mode": "live",
+        "manifest_path": "/workspace/scratch/ef666ec99117/railhub/chromaDB/demo_cleaned.manifest.json",
+        "max_attempts": 2,
+        "max_model_turns": 8,
+        "max_tool_calls": 12,
+        "repo_root": "/workspace/scratch/ef666ec99117/railhub",
+        "reranker_enabled": true,
+        "reranker_model": "BAAI/bge-reranker-large",
+        "run_timeout_seconds": 120.0,
+        "tool_timeout_seconds": 30.0
+      },
+      "config_hash": "a7b2d7f03709362f6bcfeebed1ba94491209087bfd7a3827a3a49807112b8bb6",
+      "corpus_snapshot_id": null,
+      "dependency_files": {
+        "requirements-runtime.lock.txt": "fd58e1a3ffa0e8076e41047aa166e97d14a2e9ac8004a3714e7ddfd28f59a600",
+        "requirements-runtime.txt": "5b72ed3b9820835f02b367618d932222ae16cefabcedaa8db330291b857ae4a4",
+        "requirements.txt": "e26c999b8b2b2371b38c3c58524f5d93947ccad4e673e60bead4d6f7bc2c3d1c"
+      },
+      "dependency_hash": "0f961054e64248bd2d726df310c03daa578c2172aaed65fa133105f43abebfba",
+      "dirty": true,
+      "embedding": {
+        "api_base": "https://api.openai.com/v1",
+        "dimension": null,
+        "document_prefix": "",
+        "model": "text-embedding-3-small",
+        "normalize": false,
+        "provider": "openai-compatible",
+        "query_prefix": "",
+        "revision": null
+      },
+      "execution_mode": "live",
+      "index_manifest_id": null,
+      "legacy_prompt_hash": "4cdcad8731dff45190899b936afcbdcea1932eb04531c7f51c8c906d207b91ff",
+      "manifest_file_hash": null,
+      "manifest_state": "missing",
+      "prompt_hash": "213dcf2593ff1e845aee4c5b817f28587dac26796535c6b650ef751f557bad6a",
+      "prompt_version": "railhub-chat-agent-v1",
+      "repository_commit": "2ede8b811b7453c65e96d29bfa754c3a66002f8f",
+      "retrieval_version": "chroma-distance-rerank-v1",
+      "schema_version": 1,
+      "tool_schema_hash": "3bd4764485f12d9cd76af547603b145e1f4fff1037526cab4af6c9b4772347b6",
+      "tool_schema_version": "railhub-read-tools-v1"
+    },
+    "dataset_version": "1",
+    "planned_count": 3,
+    "summary": {
+      "passed": 0,
+      "failed": 0,
+      "execution_failed": 3,
+      "grader_error": 0,
+      "not_run": 0,
+      "not_evaluated": 0,
+      "running": 0,
+      "checked_unscored": 0,
+      "graded_count": 0,
+      "planned_count": 3,
+      "graded_case_pass_rate": null,
+      "known_passes_of_planned": {
+        "numerator": 0,
+        "denominator": 3
+      },
+      "executed_count": 3,
+      "grading_coverage": 0.0
+    },
+    "results": [
+      {
+        "case_id": "greeting",
+        "case_hash": "85a398bc87e76cb37cf481f36b39024a7f092ac055792dc5ddd7742d393afd5f",
+        "input": "Hello",
+        "status": "execution_failed",
+        "run_status": "failed",
+        "run_id": "run_17d1b4c208564edb9ccced3cfd8fde70",
+        "evaluation_id": "eval_830e18adbd9c44188c4357c8e9e38f37",
+        "evaluation_status": "completed",
+        "score": null,
+        "passed": null,
+        "answer": null,
+        "error": {
+          "code": "MODEL_NOT_CONFIGURED",
+          "details": {},
+          "message": "Set OPENAI_API_KEY to enable live model calls.",
+          "retryable": false
+        }
+      },
+      {
+        "case_id": "xiang-liu",
+        "case_hash": "d509c3454153d18a321c0a8013c2aa8c5dcf34f2e711b0407d64534e3fc63058",
+        "input": "Who is Professor Xiang Liu?",
+        "status": "execution_failed",
+        "run_status": "failed",
+        "run_id": "run_3ee403344ad24489b33752a92aa23a9f",
+        "evaluation_id": "eval_b65c1f724951448d90ebab4dd8f735d0",
+        "evaluation_status": "completed",
+        "score": null,
+        "passed": null,
+        "answer": null,
+        "error": {
+          "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+          "details": {},
+          "message": "The configured knowledge index does not exist.",
+          "retryable": false
+        }
+      },
+      {
+        "case_id": "rail-research",
+        "case_hash": "ae4f824f3dfdfd6ad0e89a62925ba73ccd4c30b9b95f45929f717aa187035b7e",
+        "input": "What are the main research areas of the Rutgers Rail Program? Cite the knowledge base.",
+        "status": "execution_failed",
+        "run_status": "failed",
+        "run_id": "run_2ad7b0faf2aa4e209b95ffa47fdcc290",
+        "evaluation_id": "eval_e7974bf30b994c6dbdf625216ce6c7c5",
+        "evaluation_status": "completed",
+        "score": null,
+        "passed": null,
+        "answer": null,
+        "error": {
+          "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+          "details": {},
+          "message": "The configured knowledge index does not exist.",
+          "retryable": false
+        }
+      }
+    ]
+  },
+  "comparison": {
+    "baseline_id": "batch_90c89a730a0540c481625a263be18f26",
+    "candidate_id": "batch_b9a706c00e414802957e25a74cbfd9e1",
+    "baseline": {
+      "test_run_id": "batch_90c89a730a0540c481625a263be18f26",
+      "suite_id": "diagnostic-smoke",
+      "dataset_hash": "53f4878a1e96a3de2397f5eccbcbc640cc2424cb966ae8011ac54e028d5ba0bb",
+      "execution_mode": "live",
+      "status": "completed",
+      "created_at": "2026-12-09T00:00:11.366239+00:00",
+      "finished_at": "2026-12-09T00:00:12.151308+00:00",
+      "idempotency_key": null,
+      "grader_version": "railhub-deterministic-v1:f91d064a8ea9aa3f",
+      "config_snapshot": {
+        "code_files": {
+          "main.py": "ed5e58e58f296a2179c446eeeb03d6c9efe0dca3b8d8e89d946b37de090f0222",
+          "mainReranker.py": "963499ab7de659fff85c4beb8ff4ce977714bdef197655808886c4120a1b36e2",
+          "railhub_runtime/__init__.py": "3d08704a19e084602021c7971e34244f76b2d697b3cfa79a3fad93981094e502",
+          "railhub_runtime/__main__.py": "edbdda3de817732ed1771d8c00ae1cdd7bc60efd223b14a90d4f057cfb67df48",
+          "railhub_runtime/api.py": "06a2226cf4c8ba77ed590ec685404372cbacd4a8eb3cbec6fa16cadd1627ab51",
+          "railhub_runtime/contracts.py": "3128fba32cf48ead13e72a9a3b0b0fffb0371cf2769d86635535399bafe3dc98",
+          "railhub_runtime/evaluation.py": "4eaa0f75e26214ecd97cc7e50d89391c7b75069c9fbe69791bdb3d9accb4b9ea",
+          "railhub_runtime/knowledge.py": "ba364879f8aa9cfb7f42018e3a221d4d84d3e5577efb85a0ddeedd0921ec9c48",
+          "railhub_runtime/model.py": "994e79005b60fd7fcb0ea8b8a984407782ee8752fa5d40a54a10bceb18657481",
+          "railhub_runtime/runtime.py": "213dcf2593ff1e845aee4c5b817f28587dac26796535c6b650ef751f557bad6a",
+          "railhub_runtime/settings.py": "ad438b6cb92f1eadea1ad284069a98835429ce1ef7017868496b81f54f293ddb",
+          "railhub_runtime/store.py": "f98245fb91b18521e99d731d070a50ceeb4e9bea1f76cf509ae4493a51080303",
+          "railhub_runtime/tools.py": "3bd4764485f12d9cd76af547603b145e1f4fff1037526cab4af6c9b4772347b6",
+          "railhub_runtime/worker.py": "66decec8deca8bf577124543bdede0cb11d9a23fd9f3ed6d8e08b676f6931f06"
+        },
+        "code_hash": "1b450359cfb549bb12df1fd029c0391979803fd7d35a4d23d71cab2aaa69781f",
+        "code_version": "2ede8b811b7453c65e96d29bfa754c3a66002f8f",
+        "config": {
+          "chat_api_base": "https://api.openai.com/v1",
+          "chat_max_output_tokens": 2048,
+          "chat_max_tokens_parameter": "max_completion_tokens",
+          "chat_model": "gpt-4o-mini",
+          "chat_temperature": null,
+          "chroma_directory": "/workspace/scratch/ef666ec99117/railhub/chromaDB",
+          "collection_name": "demo_cleaned",
+          "context_char_budget": 24000,
+          "database_path": "/workspace/scratch/ef666ec99117/railhub/experiments/local/http-evidence-0bce909a6f7541b1897d5c39e9421061/runtime.sqlite3",
+          "embedding_api_base": "https://api.openai.com/v1",
+          "embedding_dimension": null,
+          "embedding_document_prefix": "",
+          "embedding_model": "text-embedding-3-small",
+          "embedding_normalize": false,
+          "embedding_provider": "openai-compatible",
+          "embedding_query_prefix": "",
+          "embedding_revision": null,
+          "execution_mode": "live",
+          "manifest_path": "/workspace/scratch/ef666ec99117/railhub/chromaDB/demo_cleaned.manifest.json",
+          "max_attempts": 2,
+          "max_model_turns": 8,
+          "max_tool_calls": 12,
+          "repo_root": "/workspace/scratch/ef666ec99117/railhub",
+          "reranker_enabled": true,
+          "reranker_model": "BAAI/bge-reranker-large",
+          "run_timeout_seconds": 120.0,
+          "tool_timeout_seconds": 30.0
+        },
+        "config_hash": "a7b2d7f03709362f6bcfeebed1ba94491209087bfd7a3827a3a49807112b8bb6",
+        "corpus_snapshot_id": null,
+        "dependency_files": {
+          "requirements-runtime.lock.txt": "fd58e1a3ffa0e8076e41047aa166e97d14a2e9ac8004a3714e7ddfd28f59a600",
+          "requirements-runtime.txt": "5b72ed3b9820835f02b367618d932222ae16cefabcedaa8db330291b857ae4a4",
+          "requirements.txt": "e26c999b8b2b2371b38c3c58524f5d93947ccad4e673e60bead4d6f7bc2c3d1c"
+        },
+        "dependency_hash": "0f961054e64248bd2d726df310c03daa578c2172aaed65fa133105f43abebfba",
+        "dirty": true,
+        "embedding": {
+          "api_base": "https://api.openai.com/v1",
+          "dimension": null,
+          "document_prefix": "",
+          "model": "text-embedding-3-small",
+          "normalize": false,
+          "provider": "openai-compatible",
+          "query_prefix": "",
+          "revision": null
+        },
+        "execution_mode": "live",
+        "index_manifest_id": null,
+        "legacy_prompt_hash": "4cdcad8731dff45190899b936afcbdcea1932eb04531c7f51c8c906d207b91ff",
+        "manifest_file_hash": null,
+        "manifest_state": "missing",
+        "prompt_hash": "213dcf2593ff1e845aee4c5b817f28587dac26796535c6b650ef751f557bad6a",
+        "prompt_version": "railhub-chat-agent-v1",
+        "repository_commit": "2ede8b811b7453c65e96d29bfa754c3a66002f8f",
+        "retrieval_version": "chroma-distance-rerank-v1",
+        "schema_version": 1,
+        "tool_schema_hash": "3bd4764485f12d9cd76af547603b145e1f4fff1037526cab4af6c9b4772347b6",
+        "tool_schema_version": "railhub-read-tools-v1"
+      },
+      "dataset_version": "1",
+      "planned_count": 3,
+      "summary": {
+        "passed": 0,
+        "failed": 0,
+        "execution_failed": 3,
+        "grader_error": 0,
+        "not_run": 0,
+        "not_evaluated": 0,
+        "running": 0,
+        "checked_unscored": 0,
+        "graded_count": 0,
+        "planned_count": 3,
+        "graded_case_pass_rate": null,
+        "known_passes_of_planned": {
+          "numerator": 0,
+          "denominator": 3
+        },
+        "executed_count": 3,
+        "grading_coverage": 0.0
+      },
+      "results": [
+        {
+          "case_id": "greeting",
+          "case_hash": "85a398bc87e76cb37cf481f36b39024a7f092ac055792dc5ddd7742d393afd5f",
+          "input": "Hello",
+          "status": "execution_failed",
+          "run_status": "failed",
+          "run_id": "run_775c4795f7c0493b930289501ddfee6d",
+          "evaluation_id": "eval_e9a1979264f941cf9cc2dca54d260612",
+          "evaluation_status": "completed",
+          "score": null,
+          "passed": null,
+          "answer": null,
+          "error": {
+            "code": "MODEL_NOT_CONFIGURED",
+            "details": {},
+            "message": "Set OPENAI_API_KEY to enable live model calls.",
+            "retryable": false
+          }
+        },
+        {
+          "case_id": "xiang-liu",
+          "case_hash": "d509c3454153d18a321c0a8013c2aa8c5dcf34f2e711b0407d64534e3fc63058",
+          "input": "Who is Professor Xiang Liu?",
+          "status": "execution_failed",
+          "run_status": "failed",
+          "run_id": "run_d05d9c33af1248169114fc465c1525dc",
+          "evaluation_id": "eval_2278c0694b06482586f4c7828c6d6b48",
+          "evaluation_status": "completed",
+          "score": null,
+          "passed": null,
+          "answer": null,
+          "error": {
+            "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+            "details": {},
+            "message": "The configured knowledge index does not exist.",
+            "retryable": false
+          }
+        },
+        {
+          "case_id": "rail-research",
+          "case_hash": "ae4f824f3dfdfd6ad0e89a62925ba73ccd4c30b9b95f45929f717aa187035b7e",
+          "input": "What are the main research areas of the Rutgers Rail Program? Cite the knowledge base.",
+          "status": "execution_failed",
+          "run_status": "failed",
+          "run_id": "run_42e7263c05ba4e559ed479af2f8a51e9",
+          "evaluation_id": "eval_068d5d07b99646edb5971d464f8af5a5",
+          "evaluation_status": "completed",
+          "score": null,
+          "passed": null,
+          "answer": null,
+          "error": {
+            "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+            "details": {},
+            "message": "The configured knowledge index does not exist.",
+            "retryable": false
+          }
+        }
+      ]
+    },
+    "candidate": {
+      "test_run_id": "batch_b9a706c00e414802957e25a74cbfd9e1",
+      "suite_id": "diagnostic-smoke",
+      "dataset_hash": "53f4878a1e96a3de2397f5eccbcbc640cc2424cb966ae8011ac54e028d5ba0bb",
+      "execution_mode": "live",
+      "status": "completed",
+      "created_at": "2026-12-09T00:00:12.175349+00:00",
+      "finished_at": "2026-12-09T00:00:12.989872+00:00",
+      "idempotency_key": null,
+      "grader_version": "railhub-deterministic-v1:f91d064a8ea9aa3f",
+      "config_snapshot": {
+        "code_files": {
+          "main.py": "ed5e58e58f296a2179c446eeeb03d6c9efe0dca3b8d8e89d946b37de090f0222",
+          "mainReranker.py": "963499ab7de659fff85c4beb8ff4ce977714bdef197655808886c4120a1b36e2",
+          "railhub_runtime/__init__.py": "3d08704a19e084602021c7971e34244f76b2d697b3cfa79a3fad93981094e502",
+          "railhub_runtime/__main__.py": "edbdda3de817732ed1771d8c00ae1cdd7bc60efd223b14a90d4f057cfb67df48",
+          "railhub_runtime/api.py": "06a2226cf4c8ba77ed590ec685404372cbacd4a8eb3cbec6fa16cadd1627ab51",
+          "railhub_runtime/contracts.py": "3128fba32cf48ead13e72a9a3b0b0fffb0371cf2769d86635535399bafe3dc98",
+          "railhub_runtime/evaluation.py": "4eaa0f75e26214ecd97cc7e50d89391c7b75069c9fbe69791bdb3d9accb4b9ea",
+          "railhub_runtime/knowledge.py": "ba364879f8aa9cfb7f42018e3a221d4d84d3e5577efb85a0ddeedd0921ec9c48",
+          "railhub_runtime/model.py": "994e79005b60fd7fcb0ea8b8a984407782ee8752fa5d40a54a10bceb18657481",
+          "railhub_runtime/runtime.py": "213dcf2593ff1e845aee4c5b817f28587dac26796535c6b650ef751f557bad6a",
+          "railhub_runtime/settings.py": "ad438b6cb92f1eadea1ad284069a98835429ce1ef7017868496b81f54f293ddb",
+          "railhub_runtime/store.py": "f98245fb91b18521e99d731d070a50ceeb4e9bea1f76cf509ae4493a51080303",
+          "railhub_runtime/tools.py": "3bd4764485f12d9cd76af547603b145e1f4fff1037526cab4af6c9b4772347b6",
+          "railhub_runtime/worker.py": "66decec8deca8bf577124543bdede0cb11d9a23fd9f3ed6d8e08b676f6931f06"
+        },
+        "code_hash": "1b450359cfb549bb12df1fd029c0391979803fd7d35a4d23d71cab2aaa69781f",
+        "code_version": "2ede8b811b7453c65e96d29bfa754c3a66002f8f",
+        "config": {
+          "chat_api_base": "https://api.openai.com/v1",
+          "chat_max_output_tokens": 2048,
+          "chat_max_tokens_parameter": "max_completion_tokens",
+          "chat_model": "gpt-4o-mini",
+          "chat_temperature": null,
+          "chroma_directory": "/workspace/scratch/ef666ec99117/railhub/chromaDB",
+          "collection_name": "demo_cleaned",
+          "context_char_budget": 24000,
+          "database_path": "/workspace/scratch/ef666ec99117/railhub/experiments/local/http-evidence-0bce909a6f7541b1897d5c39e9421061/runtime.sqlite3",
+          "embedding_api_base": "https://api.openai.com/v1",
+          "embedding_dimension": null,
+          "embedding_document_prefix": "",
+          "embedding_model": "text-embedding-3-small",
+          "embedding_normalize": false,
+          "embedding_provider": "openai-compatible",
+          "embedding_query_prefix": "",
+          "embedding_revision": null,
+          "execution_mode": "live",
+          "manifest_path": "/workspace/scratch/ef666ec99117/railhub/chromaDB/demo_cleaned.manifest.json",
+          "max_attempts": 2,
+          "max_model_turns": 8,
+          "max_tool_calls": 12,
+          "repo_root": "/workspace/scratch/ef666ec99117/railhub",
+          "reranker_enabled": true,
+          "reranker_model": "BAAI/bge-reranker-large",
+          "run_timeout_seconds": 120.0,
+          "tool_timeout_seconds": 30.0
+        },
+        "config_hash": "a7b2d7f03709362f6bcfeebed1ba94491209087bfd7a3827a3a49807112b8bb6",
+        "corpus_snapshot_id": null,
+        "dependency_files": {
+          "requirements-runtime.lock.txt": "fd58e1a3ffa0e8076e41047aa166e97d14a2e9ac8004a3714e7ddfd28f59a600",
+          "requirements-runtime.txt": "5b72ed3b9820835f02b367618d932222ae16cefabcedaa8db330291b857ae4a4",
+          "requirements.txt": "e26c999b8b2b2371b38c3c58524f5d93947ccad4e673e60bead4d6f7bc2c3d1c"
+        },
+        "dependency_hash": "0f961054e64248bd2d726df310c03daa578c2172aaed65fa133105f43abebfba",
+        "dirty": true,
+        "embedding": {
+          "api_base": "https://api.openai.com/v1",
+          "dimension": null,
+          "document_prefix": "",
+          "model": "text-embedding-3-small",
+          "normalize": false,
+          "provider": "openai-compatible",
+          "query_prefix": "",
+          "revision": null
+        },
+        "execution_mode": "live",
+        "index_manifest_id": null,
+        "legacy_prompt_hash": "4cdcad8731dff45190899b936afcbdcea1932eb04531c7f51c8c906d207b91ff",
+        "manifest_file_hash": null,
+        "manifest_state": "missing",
+        "prompt_hash": "213dcf2593ff1e845aee4c5b817f28587dac26796535c6b650ef751f557bad6a",
+        "prompt_version": "railhub-chat-agent-v1",
+        "repository_commit": "2ede8b811b7453c65e96d29bfa754c3a66002f8f",
+        "retrieval_version": "chroma-distance-rerank-v1",
+        "schema_version": 1,
+        "tool_schema_hash": "3bd4764485f12d9cd76af547603b145e1f4fff1037526cab4af6c9b4772347b6",
+        "tool_schema_version": "railhub-read-tools-v1"
+      },
+      "dataset_version": "1",
+      "planned_count": 3,
+      "summary": {
+        "passed": 0,
+        "failed": 0,
+        "execution_failed": 3,
+        "grader_error": 0,
+        "not_run": 0,
+        "not_evaluated": 0,
+        "running": 0,
+        "checked_unscored": 0,
+        "graded_count": 0,
+        "planned_count": 3,
+        "graded_case_pass_rate": null,
+        "known_passes_of_planned": {
+          "numerator": 0,
+          "denominator": 3
+        },
+        "executed_count": 3,
+        "grading_coverage": 0.0
+      },
+      "results": [
+        {
+          "case_id": "greeting",
+          "case_hash": "85a398bc87e76cb37cf481f36b39024a7f092ac055792dc5ddd7742d393afd5f",
+          "input": "Hello",
+          "status": "execution_failed",
+          "run_status": "failed",
+          "run_id": "run_17d1b4c208564edb9ccced3cfd8fde70",
+          "evaluation_id": "eval_830e18adbd9c44188c4357c8e9e38f37",
+          "evaluation_status": "completed",
+          "score": null,
+          "passed": null,
+          "answer": null,
+          "error": {
+            "code": "MODEL_NOT_CONFIGURED",
+            "details": {},
+            "message": "Set OPENAI_API_KEY to enable live model calls.",
+            "retryable": false
+          }
+        },
+        {
+          "case_id": "xiang-liu",
+          "case_hash": "d509c3454153d18a321c0a8013c2aa8c5dcf34f2e711b0407d64534e3fc63058",
+          "input": "Who is Professor Xiang Liu?",
+          "status": "execution_failed",
+          "run_status": "failed",
+          "run_id": "run_3ee403344ad24489b33752a92aa23a9f",
+          "evaluation_id": "eval_b65c1f724951448d90ebab4dd8f735d0",
+          "evaluation_status": "completed",
+          "score": null,
+          "passed": null,
+          "answer": null,
+          "error": {
+            "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+            "details": {},
+            "message": "The configured knowledge index does not exist.",
+            "retryable": false
+          }
+        },
+        {
+          "case_id": "rail-research",
+          "case_hash": "ae4f824f3dfdfd6ad0e89a62925ba73ccd4c30b9b95f45929f717aa187035b7e",
+          "input": "What are the main research areas of the Rutgers Rail Program? Cite the knowledge base.",
+          "status": "execution_failed",
+          "run_status": "failed",
+          "run_id": "run_2ad7b0faf2aa4e209b95ffa47fdcc290",
+          "evaluation_id": "eval_e7974bf30b994c6dbdf625216ce6c7c5",
+          "evaluation_status": "completed",
+          "score": null,
+          "passed": null,
+          "answer": null,
+          "error": {
+            "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+            "details": {},
+            "message": "The configured knowledge index does not exist.",
+            "retryable": false
+          }
+        }
+      ]
+    },
+    "comparable": true,
+    "condition_differences": [],
+    "summary": {
+      "fail_to_pass": 0,
+      "pass_to_fail": 0,
+      "both_pass": 0,
+      "both_fail": 0,
+      "unmatched": 0,
+      "grading_unavailable": 0,
+      "incomplete": 0,
+      "execution_failed": 3,
+      "valid_pairs": 0,
+      "total_planned_cases": 3,
+      "pairing_coverage": 0.0
+    },
+    "items": [
+      {
+        "case_id": "greeting",
+        "transition": "execution_failed",
+        "baseline": {
+          "case_id": "greeting",
+          "case_hash": "85a398bc87e76cb37cf481f36b39024a7f092ac055792dc5ddd7742d393afd5f",
+          "input": "Hello",
+          "status": "execution_failed",
+          "run_status": "failed",
+          "run_id": "run_775c4795f7c0493b930289501ddfee6d",
+          "evaluation_id": "eval_e9a1979264f941cf9cc2dca54d260612",
+          "evaluation_status": "completed",
+          "score": null,
+          "passed": null,
+          "answer": null,
+          "error": {
+            "code": "MODEL_NOT_CONFIGURED",
+            "details": {},
+            "message": "Set OPENAI_API_KEY to enable live model calls.",
+            "retryable": false
+          }
+        },
+        "candidate": {
+          "case_id": "greeting",
+          "case_hash": "85a398bc87e76cb37cf481f36b39024a7f092ac055792dc5ddd7742d393afd5f",
+          "input": "Hello",
+          "status": "execution_failed",
+          "run_status": "failed",
+          "run_id": "run_17d1b4c208564edb9ccced3cfd8fde70",
+          "evaluation_id": "eval_830e18adbd9c44188c4357c8e9e38f37",
+          "evaluation_status": "completed",
+          "score": null,
+          "passed": null,
+          "answer": null,
+          "error": {
+            "code": "MODEL_NOT_CONFIGURED",
+            "details": {},
+            "message": "Set OPENAI_API_KEY to enable live model calls.",
+            "retryable": false
+          }
+        }
+      },
+      {
+        "case_id": "rail-research",
+        "transition": "execution_failed",
+        "baseline": {
+          "case_id": "rail-research",
+          "case_hash": "ae4f824f3dfdfd6ad0e89a62925ba73ccd4c30b9b95f45929f717aa187035b7e",
+          "input": "What are the main research areas of the Rutgers Rail Program? Cite the knowledge base.",
+          "status": "execution_failed",
+          "run_status": "failed",
+          "run_id": "run_42e7263c05ba4e559ed479af2f8a51e9",
+          "evaluation_id": "eval_068d5d07b99646edb5971d464f8af5a5",
+          "evaluation_status": "completed",
+          "score": null,
+          "passed": null,
+          "answer": null,
+          "error": {
+            "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+            "details": {},
+            "message": "The configured knowledge index does not exist.",
+            "retryable": false
+          }
+        },
+        "candidate": {
+          "case_id": "rail-research",
+          "case_hash": "ae4f824f3dfdfd6ad0e89a62925ba73ccd4c30b9b95f45929f717aa187035b7e",
+          "input": "What are the main research areas of the Rutgers Rail Program? Cite the knowledge base.",
+          "status": "execution_failed",
+          "run_status": "failed",
+          "run_id": "run_2ad7b0faf2aa4e209b95ffa47fdcc290",
+          "evaluation_id": "eval_e7974bf30b994c6dbdf625216ce6c7c5",
+          "evaluation_status": "completed",
+          "score": null,
+          "passed": null,
+          "answer": null,
+          "error": {
+            "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+            "details": {},
+            "message": "The configured knowledge index does not exist.",
+            "retryable": false
+          }
+        }
+      },
+      {
+        "case_id": "xiang-liu",
+        "transition": "execution_failed",
+        "baseline": {
+          "case_id": "xiang-liu",
+          "case_hash": "d509c3454153d18a321c0a8013c2aa8c5dcf34f2e711b0407d64534e3fc63058",
+          "input": "Who is Professor Xiang Liu?",
+          "status": "execution_failed",
+          "run_status": "failed",
+          "run_id": "run_d05d9c33af1248169114fc465c1525dc",
+          "evaluation_id": "eval_2278c0694b06482586f4c7828c6d6b48",
+          "evaluation_status": "completed",
+          "score": null,
+          "passed": null,
+          "answer": null,
+          "error": {
+            "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+            "details": {},
+            "message": "The configured knowledge index does not exist.",
+            "retryable": false
+          }
+        },
+        "candidate": {
+          "case_id": "xiang-liu",
+          "case_hash": "d509c3454153d18a321c0a8013c2aa8c5dcf34f2e711b0407d64534e3fc63058",
+          "input": "Who is Professor Xiang Liu?",
+          "status": "execution_failed",
+          "run_status": "failed",
+          "run_id": "run_3ee403344ad24489b33752a92aa23a9f",
+          "evaluation_id": "eval_b65c1f724951448d90ebab4dd8f735d0",
+          "evaluation_status": "completed",
+          "score": null,
+          "passed": null,
+          "answer": null,
+          "error": {
+            "code": "KNOWLEDGE_SOURCE_UNAVAILABLE",
+            "details": {},
+            "message": "The configured knowledge index does not exist.",
+            "retryable": false
+          }
+        }
+      }
+    ],
+    "notes": [
+      "Only matched, completed, validly graded cases enter the four outcome cells.",
+      "A single comparison does not establish a stable improvement.",
+      "Execution conditions are unchanged; this verifies comparison behavior, not an optimization."
+    ]
+  },
+  "limitations": [
+    "These are actual diagnostic executions, not proof of a successful live-model answer.",
+    "The diagnostic suite has no annotated answer accuracy labels.",
+    "Page HTTP responses are not a browser interaction or visual-layout test.",
+    "Repeated identical configurations demonstrate comparison behavior, not improvement."
+  ],
+  "launch": {
+    "local_child_process": true,
+    "credentials_explicitly_disabled": true,
+    "knowledge_source": "effective_server_configuration"
+  }
+}

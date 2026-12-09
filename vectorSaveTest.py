@@ -1,342 +1,255 @@
-# 功能说明：将PDF文件进行向量计算并持久化存储到向量数据库（chroma）
+"""Explicit ingestion for RailHub's local Chroma index.
 
-# 相关依赖库
-# pip install openai chromadb
+The chat runtime never creates or repairs an index. This command records the
+embedding identity and binds its manifest to the documents actually ingested.
+Existing nonempty indexes without that provenance must be rebuilt separately.
+"""
+from __future__ import annotations
 
-
-# 引入相关库
-import os
 from argparse import ArgumentParser
-from dotenv import load_dotenv
-import pandas as pd
+from dataclasses import replace
+from datetime import datetime, timezone
+import hashlib
+import importlib.metadata
+import json
 import logging
-from openai import OpenAI
-import chromadb
-import uuid
-from PyPDF2 import PdfReader
-import numpy as np
-from tools import pdfSplitTest_Ch
-from tools import pdfSplitTest_En
+import os
+from pathlib import Path
+import tempfile
 
+from railhub_runtime.contracts import HarnessError
+from railhub_runtime.knowledge import MANIFEST_METADATA_KEY, embed_texts, inspect_index, load_bound_manifest
+from railhub_runtime.settings import Settings, canonical_hash
 
-# 设置日志模版
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 
-load_dotenv()
-API_TYPE = os.environ.get("API_TYPE", "openai")
-OPENAI_API_BASE = os.environ.get("OPENAI_EMBEDDING_API_BASE") or os.environ.get(
-    "OPENAI_API_BASE", "https://api.openai.com/v1"
-)
-OPENAI_EMBEDDING_API_KEY = os.environ.get("OPENAI_EMBEDDING_API_KEY") or os.environ.get("OPENAI_API_KEY")
-OPENAI_EMBEDDING_MODEL = os.environ.get("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
-ONEAPI_API_BASE = os.environ.get("ONEAPI_API_BASE")
-ONEAPI_EMBEDDING_API_KEY = os.environ.get("ONEAPI_EMBEDDING_API_KEY")
-ONEAPI_EMBEDDING_MODEL = os.environ.get("ONEAPI_EMBEDDING_MODEL")
-
-TEXT_LANGUAGE = os.environ.get("RAG_DOCUMENT_LANGUAGE", "English")
-PAGE_NUMBERS = None
-CHROMADB_DIRECTORY = os.environ.get("CHROMADB_DIRECTORY", "chromaDB")
-CHROMADB_COLLECTION_NAME = os.environ.get("CHROMADB_COLLECTION_NAME", "demo_cleaned")
-
-# 自动检测可能的文本列
-def find_text_column(df):
-    """ 选择一个最可能包含文本数据的列 """
-    common_text_columns = ["content", "text", "description", "body", "message"]
-
-    # 1️⃣ 优先选择常见的文本列
-    for col in common_text_columns:
-        if col in df.columns:
-            return col
-
-    # 2️⃣ 如果没有常见列，选择字符串最多的列
-    text_col = None
-    max_str_length = 0
-    for col in df.columns:
-        if df[col].dtype == "object":  # 只考虑字符串列
-            avg_length = df[col].astype(str).str.len().mean()
-            if avg_length > max_str_length:
-                max_str_length = avg_length
-                text_col = col
-
-    return text_col  # 返回找到的列名
-
-
-# get_embeddings方法计算向量
 def get_embeddings(texts):
-    global API_TYPE, ONEAPI_API_BASE, ONEAPI_EMBEDDING_API_KEY, ONEAPI_EMBEDDING_MODEL, OPENAI_API_BASE, OPENAI_EMBEDDING_API_KEY, ONEAPI_EMBEDDING_MODEL
-    if API_TYPE == 'oneapi':
-        try:
-            # 初始化非OpenAI的Embedding模型,这里使用的是oneapi方案
-            client = OpenAI(
-                base_url=ONEAPI_API_BASE,
-                api_key=ONEAPI_EMBEDDING_API_KEY
-            )
-            data = client.embeddings.create(input=texts,model=ONEAPI_EMBEDDING_MODEL).data
-            return [x.embedding for x in data]
-        except Exception as e:
-            logger.info(f"生成向量时出错: {e}")
-            return []
-
-    elif API_TYPE in {"openai", "openapi"}:
-        try:
-            # 初始化OpenAI的Embedding模型
-            client = OpenAI(
-                base_url=OPENAI_API_BASE,
-                api_key=OPENAI_EMBEDDING_API_KEY
-            )
-            data = client.embeddings.create(input=texts,model=OPENAI_EMBEDDING_MODEL).data
-            return [x.embedding for x in data]
-        except Exception as e:
-            logger.info(f"生成向量时出错: {e}")
-            return []
+    """Legacy entry point, now using exactly the runtime's document embedder."""
+    return embed_texts(Settings.from_env(), texts, query=False)
 
 
-# 对文本按批次进行向量计算
 def generate_vectors(data, max_batch_size=25):
+    if type(max_batch_size) is not int or max_batch_size < 1:
+        raise ValueError("max_batch_size must be positive")
     results = []
-    for i in range(0, len(data), max_batch_size):
-        batch = data[i:i + max_batch_size]
-        # 调用向量生成get_embeddings方法  根据调用的API不同进行选择
-        response = get_embeddings(batch)
-        results.extend(response)
+    for offset in range(0, len(data), max_batch_size):
+        batch = data[offset:offset + max_batch_size]
+        vectors = get_embeddings(batch)
+        if len(vectors) != len(batch):
+            raise HarnessError("EMBEDDING_INVALID_RESPONSE", "The embedding count does not match its batch.")
+        results.extend(vectors)
     return results
 
+
+def find_text_column(df):
+    for col in ("content", "text", "description", "body", "message"):
+        if col in df.columns:
+            return col
+    candidates = [(df[col].astype(str).str.len().mean(), col)
+                  for col in df.columns if df[col].dtype == "object"]
+    return max(candidates)[1] if candidates else None
+
+
 def read_csv_data(file):
-    try:
-        # df = pd.read_csv(file, quoting=3, on_bad_lines='skip', encoding='utf-8')  # 用参数 file
-        #
-        # df.dropna(how="all", inplace=True)  # ✅ 删除全空行
+    import csv
+    with open(file, encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        return [" | ".join(f"{key}: {value or ''}" for key, value in row.items()) for row in reader]
 
-        df = pd.read_csv(file)
 
-        # 确保数据不为空
-        if df.empty:
-            raise ValueError("❌ CSV 文件为空")
-
-        # **组合所有列的数据**
-        df["combined_text"] = df.astype(str).apply(lambda row: " | ".join(row), axis=1)
-
-        logger.info(f"✅ 处理 CSV 文件: {file}, 总计 {len(df)} 行")
-        return df["combined_text"].tolist()  # 返回所有行的文本
-
-    except Exception as e:
-        logger.error(f"❌ 读取 CSV 文件失败: {e}")
-        return []  # 返回空列表，防止后续出错
-
-# 读取 PDF 文件
 def read_pdf_data(file_path):
-    texts = []
-    try:
-        reader = PdfReader(file_path)
-        for page in reader.pages:
-            texts.append(page.extract_text())
-        return texts
-    except Exception as e:
-        logger.error(f"读取 PDF 文件失败: {e}")
-        return []
+    from PyPDF2 import PdfReader
+    return [page.extract_text() or "" for page in PdfReader(file_path).pages]
 
 
-# 读取 TXT 文件
 def read_txt_data(file_path):
-    try:
-        with open(file_path, "r", encoding="utf-8") as f:
-            return [f.read()]
-    except Exception as e:
-        logger.error(f"读取 TXT 文件失败: {e}")
-        return []
+    return [Path(file_path).read_text(encoding="utf-8")]
 
 
-
-# 封装向量数据库chromadb类，提供两种方法
 class MyVectorDBConnector:
-    # def __init__(self, collection_name, embedding_fn):
-    #     # 申明使用全局变量
-    #    # global CHROMADB_DIRECTORY
-    #     # 实例化一个chromadb对象
-    #     # 设置一个文件夹进行向量数据库的持久化存储  路径为当前文件夹下chromaDB文件夹
-    #     chroma_client = chromadb.PersistentClient(path=CHROMADB_DIRECTORY)
-    #     # 创建一个collection数据集合
-    #     # get_or_create_collection()获取一个现有的向量集合，如果该集合不存在，则创建一个新的集合
-    #     self.collection = chroma_client.get_or_create_collection(
-    #         name=collection_name)
-    #     # embedding处理函数
-    #     self.embedding_fn = embedding_fn
-    def __init__(self, collection_name, embedding_fn):
-        self.collection = chromadb.PersistentClient(path=CHROMADB_DIRECTORY).get_or_create_collection(
-            name=collection_name)
-        self.embedding_fn = embedding_fn
+    """Keep the historical ingestion interface, with verified append semantics.
 
-    def add_documents(self, documents, metadatas=None, batch_size=5):  # ✅ 添加 metadata 参数
-        total_docs = len(documents)
-        print(f"📌 需要处理 {total_docs} 个文档，按批次存入 ChromaDB，批大小 {batch_size}")
-
-        for i in range(0, total_docs, batch_size):
-            batch_docs = documents[i:i + batch_size]
-            batch_metadatas = metadatas[i:i + batch_size] if metadatas else [{}] * len(batch_docs)
-        while batch_size > 0:
-            try:
-                embeddings = self.embedding_fn(batch_docs)
-                if not embeddings or len(embeddings) == 0:
-                    raise ValueError("❌ 嵌入生成失败！")
-
-                print(f"✅ 批次 {i // batch_size + 1}: 生成 {len(embeddings)} 个向量，每个长度: {len(embeddings[0])}")
-                self.collection.add(
-                    embeddings=embeddings,
-                    documents=batch_docs,
-                    metadatas=batch_metadatas,
-                    ids=[str(uuid.uuid4()) for _ in range(len(batch_docs))]
-                )
-                print(f"✅ 批次 {i // batch_size + 1} 存入 ChromaDB！")
-                break  # ✅ 成功存入，跳出循环
-            except Exception as e:
-                print(f"⚠️ 批次 {i // batch_size + 1} 失败，尝试减少 batch_size：{batch_size} → {batch_size // 2}")
-                batch_size //= 2  # **动态减少 batch_size**
-                if batch_size < 1:
-                    print("❌ 批次太小仍然失败，跳过此批数据！")
-                    break  # **完全失败，跳过**
-
-        # 计算 embedding
-        embeddings = self.embedding_fn(documents)
-
-        # ✅ 确保嵌入向量正确生成
-        if not embeddings or len(embeddings) == 0:
-            print("❌ 嵌入向量生成失败，无法存入数据库！")
-            exit(1)
-
-        # ✅ 打印部分嵌入数据，确保无误
-        print(f"✅ 生成 {len(embeddings)} 个向量，每个长度: {len(embeddings[0])}")
-        print(f"🔢 向量示例: {embeddings[0][:5]}...")  # 仅显示前 5 维
-
-
-        self.collection.add(
-            embeddings=self.embedding_fn(documents),
-
-            documents=documents,
-            metadatas=metadatas if metadatas else [{}] * len(documents),  # ✅ 处理 metadata
-            ids=[str(uuid.uuid4()) for _ in range(len(documents))]
-        )
-    # # 添加文档到集合
-    # # 文档通常包括文本数据和其对应的向量表示，这些向量可以用于后续的搜索和相似度计算
-    # def add_documents(self, documents):
-    #     self.collection.add(
-    #         embeddings=self.embedding_fn(documents),  # 调用函数计算出文档中文本数据对应的向量
-    #         documents=documents,  # 文档的文本数据
-    #         ids=[str(uuid.uuid4()) for i in range(len(documents))]  # 文档的唯一标识符 自动生成uuid,128位
-    #     )
-        
-    # 检索向量数据库，返回包含查询结果的对象或列表，这些结果包括最相似的向量及其相关信息
-    # query：查询文本
-    # top_n：返回与查询向量最相似的前 n 个向量
-    def search(self, query, top_n):
+    Only the shared configured embedder can create a provenance manifest. An
+    arbitrary supplied function cannot establish which model created a vector.
+    """
+    def __init__(self, collection_name, embedding_fn=get_embeddings, *, settings=None):
+        settings = settings or Settings.from_env()
+        if collection_name != settings.collection_name:
+            settings = replace(settings, collection_name=collection_name,
+                               manifest_path=settings.chroma_directory / f"{collection_name}.manifest.json")
+        self.settings = settings
+        if embedding_fn not in (get_embeddings, generate_vectors):
+            raise HarnessError("EMBEDDING_IDENTITY_UNVERIFIED", "Use RailHub's shared configured embedder to record reliable index provenance.")
+        self.embedding_fn = embedding_fn  # Preserved public attribute.
         try:
-            results = self.collection.query(
-                # 计算查询文本的向量，然后将查询文本生成的向量在向量数据库中进行相似度检索
-                query_embeddings=self.embedding_fn([query]),
-                n_results=top_n
-            )
-            return results
-        except Exception as e:
-            logger.info(f"检索向量数据库时出错: {e}")
-            return []
+            self.chroma_version = importlib.metadata.version("chromadb")
+        except importlib.metadata.PackageNotFoundError:
+            raise HarnessError("CHROMA_DEPENDENCY_UNAVAILABLE", "Install the project's pinned Chroma version before ingestion.") from None
+        database = settings.chroma_directory / "chroma.sqlite3"
+        existing = database.exists()
+        if existing:
+            try:
+                inspected = inspect_index(settings)
+            except HarnessError as exc:
+                if exc.code == "COLLECTION_NOT_FOUND":
+                    raise HarnessError("INDEX_REBUILD_REQUIRED", "Choose a new index directory when the existing database has no configured collection.") from None
+                raise
+            if inspected["binding"]["record_count"]:
+                previous, _ = load_bound_manifest(settings, inspected)
+                if previous.get("chroma_version") != self.chroma_version:
+                    raise HarnessError("CHROMA_VERSION_MISMATCH", "Append with the ingestion manifest's exact Chroma version, or rebuild a separate index.")
+            else:
+                # Even an empty foreign database may need migrations. Never
+                # silently migrate it while creating a supposedly new index.
+                raise HarnessError("INDEX_REBUILD_REQUIRED", "The existing empty database has no verified ingestion provenance; choose a new index directory.")
+        try:
+            import chromadb
+            from chromadb.config import Settings as ChromaSettings
+            self._client = chromadb.PersistentClient(path=str(settings.chroma_directory),
+                                                     settings=ChromaSettings(anonymized_telemetry=False))
+            if existing:
+                self.collection = self._client.get_collection(name=collection_name, embedding_function=None)
+            else:
+                self.collection = self._client.create_collection(
+                    name=collection_name, embedding_function=None, metadata={"railhub_schema_version": 1})
+        except Exception:
+            raise HarnessError("INDEX_OPEN_FAILED", "The ingestion index could not be opened.") from None
 
-# 处理多个文件并存入 ChromaDB
-def process_files_and_store(files):
-    all_texts = []
-    metadata = []
+    def add_documents(self, documents, metadatas=None, batch_size=5):
+        if type(batch_size) is not int or not 1 <= batch_size <= 256:
+            raise ValueError("batch_size must be between 1 and 256")
+        if not isinstance(documents, (list, tuple)) or any(not isinstance(doc, str) or not doc.strip() for doc in documents):
+            raise ValueError("documents must contain nonempty text")
+        if metadatas is not None and len(metadatas) != len(documents):
+            raise ValueError("metadatas must match documents")
+        if not documents:
+            return {"ingested_count": 0, "collection_count": self.collection.count(), "index_manifest_id": None}
+        # This is an explicit ingestion-only lock. Query/diagnostics never create it.
+        import fcntl
+        lock_path = self.settings.chroma_directory / ".railhub-ingestion.lock"
+        with lock_path.open("a") as lock:
+            try:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise HarnessError("INGESTION_BUSY", "Another ingestion is writing this index.", retryable=True) from None
+            return self._add_locked(documents, metadatas, batch_size)
 
-    for file in files:
-        if not os.path.exists(file):
-            logger.warning(f"文件不存在: {file}")
-            continue
-
-        ext = os.path.splitext(file)[-1].lower()
-
-        if ext == ".csv":
-            texts = read_csv_data(file)
-            source = "CSV"
-
-        elif ext == ".pdf":
-            texts = read_pdf_data(file)
-            source = "PDF"
-
-        elif ext == ".txt":
-            texts = read_txt_data(file)
-            source = "TXT"
-
+    def _add_locked(self, documents, metadatas, batch_size):
+        inspected = inspect_index(self.settings)
+        if inspected["binding"]["record_count"]:
+            previous, _ = load_bound_manifest(self.settings, inspected)
+            expected_dimension = previous["embedding"]["dimension"]
         else:
-            logger.warning(f"不支持的文件格式: {file}")
-            continue
+            expected_dimension = self.settings.embedding_dimension
+        metadata, ids = [], []
+        for ordinal, text in enumerate(documents):
+            item = dict(metadatas[ordinal]) if metadatas else {}
+            item.setdefault("source_id", "inline:" + hashlib.sha256(text.encode()).hexdigest())
+            item.setdefault("title", item.get("filename") or item["source_id"])
+            item.setdefault("chunk_index", ordinal)
+            item["content_hash"] = hashlib.sha256(text.encode()).hexdigest()
+            chunk_id = "chunk:" + canonical_hash({"source_id": item["source_id"],
+                                                   "chunk_index": item["chunk_index"], "content_hash": item["content_hash"]})
+            metadata.append(item)
+            ids.append(chunk_id)
+        # Stable IDs make repeating the same import idempotent. Each batch is
+        # embedded once; failed requests cannot fall through to duplicate writes.
+        for offset in range(0, len(documents), batch_size):
+            batch = documents[offset:offset + batch_size]
+            vectors = embed_texts(self.settings, batch, query=False)
+            if len(vectors) != len(batch) or not vectors or not vectors[0]:
+                raise HarnessError("EMBEDDING_INVALID_RESPONSE", "The embedding count does not match its batch.")
+            dimension = len(vectors[0])
+            if expected_dimension is not None and dimension != expected_dimension:
+                raise HarnessError("EMBEDDING_MISMATCH", "An ingestion vector dimension differs from this index.")
+            expected_dimension = dimension
+            if any(len(vector) != dimension for vector in vectors):
+                raise HarnessError("EMBEDDING_INVALID_RESPONSE", "The batch has inconsistent embedding dimensions.")
+            self.collection.upsert(ids=ids[offset:offset + batch_size], documents=batch,
+                                   metadatas=metadata[offset:offset + batch_size], embeddings=vectors)
+        inspected = inspect_index(self.settings)
+        identity = self.settings.embedding_identity()
+        identity["dimension"] = expected_dimension
+        manifest = {"schema_version": 1, "created_by": "railhub_ingestion",
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "execution_mode": self.settings.execution_mode,
+                    "chroma_version": self.chroma_version, "embedding": identity,
+                    "index": inspected["binding"]}
+        digest = canonical_hash(manifest)
+        # A crash between these two writes produces an unverifiable index,
+        # never a false ready state. No reader auto-attests or repairs it.
+        existing_metadata = dict(self.collection.metadata or {})
+        existing_metadata[MANIFEST_METADATA_KEY] = digest
+        self.collection.modify(metadata=existing_metadata)
+        path = self.settings.manifest_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        name = None
+        try:
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent,
+                                             prefix=path.name + ".", suffix=".tmp", delete=False) as stream:
+                name = stream.name
+                json.dump(manifest, stream, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(name, path)
+        finally:
+            if name and os.path.exists(name):
+                os.unlink(name)
+        return {"ingested_count": len(documents), "collection_count": inspected["binding"]["record_count"],
+                "index_manifest_id": digest, "corpus_snapshot_id": "sha256:" + inspected["binding"]["corpus_hash"]}
 
-        if texts:
-            all_texts.extend(texts)
-            metadata.extend([{"source": source, "filename": file}] * len(texts))
-
-    if all_texts:
-        vector_db = MyVectorDBConnector(CHROMADB_COLLECTION_NAME, get_embeddings)
-        vector_db.add_documents(all_texts, metadata, batch_size=5)  # ✅ 传递 batch_size
-        logger.info("✅ 所有文件数据已成功存入 ChromaDB！")
-
-        # **新增：存入数据后立即测试查询**
-        user_query = "示例问题：什么是LangChain?"
-        search_results = vector_db.search(user_query, 5)
-        logger.info(f"🔍 查询测试结果: {search_results}")
-
-    else:
-        logger.warning("⚠️ 没有可用的数据存入 ChromaDB。")
+    def search(self, query, top_n):
+        """Legacy result shape, with the same provenance/dimension gates as chat."""
+        from railhub_runtime.knowledge import KnowledgeService
+        status = KnowledgeService(self.settings).preflight()
+        vector = embed_texts(self.settings, [query], query=True)[0]
+        if len(vector) != status["embedding"]["dimension"]:
+            raise HarnessError("EMBEDDING_MISMATCH", "Query vector dimension differs from the index.")
+        return self.collection.query(query_embeddings=[vector], n_results=min(top_n, status["collection_count"]))
 
 
-# # 封装文本预处理及灌库方法  提供外部调用
-# def vectorStoreSave():
-#     global TEXT_LANGUAGE, CHROMADB_COLLECTION_NAME, INPUT_PDF, PAGE_NUMBERS
-#     # 测试中文文本
-#     if TEXT_LANGUAGE == 'Chinese':
-#         # 1、获取处理后的文本数据
-#         # 演示测试对指定的全部页进行处理，其返回值为划分为段落的文本列表
-#         paragraphs = pdfSplitTest_Ch.getParagraphs(
-#             filename=INPUT_PDF,
-#             page_numbers=PAGE_NUMBERS,
-#             min_line_length=1
-#         )
-#         # 2、将文本片段灌入向量数据库
-#         # 实例化一个向量数据库对象
-#         # 其中，传参collection_name为集合名称, embedding_fn为向量处理函数
-#         vector_db = MyVectorDBConnector(CHROMADB_COLLECTION_NAME, generate_vectors)
-#         # 向向量数据库中添加文档（文本数据、文本数据对应的向量数据）
-#         vector_db.add_documents(paragraphs)
-#         # 3、封装检索接口进行检索测试
-#         user_query = "张三九的基本信息是什么"
-#         # 将检索出的5个近似的结果
-#         search_results = vector_db.search(user_query, 5)
-#         logger.info(f"检索向量数据库的结果: {search_results}")
-#
-#
-#     # 测试英文文本
-#     elif TEXT_LANGUAGE == 'English':
-#         # 1、获取处理后的文本数据
-#         # 演示测试对指定的全部页进行处理，其返回值为划分为段落的文本列表
-#         paragraphs = pdfSplitTest_En.getParagraphs(
-#             filename=INPUT_PDF,
-#             page_numbers=PAGE_NUMBERS,
-#             min_line_length=1
-#         )
-#         # 2、将文本片段灌入向量数据库
-#         # 实例化一个向量数据库对象
-#         # 其中，传参collection_name为集合名称, embedding_fn为向量处理函数
-#         vector_db = MyVectorDBConnector(CHROMADB_COLLECTION_NAME, generate_vectors)
-#         # 向向量数据库中添加文档（文本数据、文本数据对应的向量数据）
-#         vector_db.add_documents(paragraphs)
-#         # 3、封装检索接口进行检索测试
-#         user_query = "llama2安全性如何"
-#         # 将检索出的5个近似的结果
-#         search_results = vector_db.search(user_query, 5)
-#         logger.info(f"检索向量数据库的结果: {search_results}")
+def process_files_and_store(files, *, settings=None):
+    settings = settings or Settings.from_env()
+    texts, metadata = [], []
+    for filename in files:
+        path = Path(filename)
+        if not path.is_file():
+            raise FileNotFoundError(f"Input file does not exist: {path.name}")
+        ext = path.suffix.lower()
+        readers = {".pdf": read_pdf_data, ".csv": read_csv_data, ".txt": read_txt_data}
+        if ext not in readers:
+            raise ValueError("Supported document formats: PDF, CSV, TXT")
+        source_id = "file:" + canonical_hash({"filename": path.name,
+                                             "content_hash": hashlib.sha256(path.read_bytes()).hexdigest()})
+        ordinal = 0
+        for page, content in enumerate(readers[ext](path), 1):
+            content = content.strip() if isinstance(content, str) else ""
+            if not content:
+                continue
+            # Bound long input pages for embedding endpoints; retain real page/row.
+            for start in range(0, len(content), 4700):
+                chunk = content[start:start + 5000]
+                texts.append(chunk)
+                item = {"source_id": source_id, "title": path.name, "filename": path.name,
+                        "source": ext[1:].upper(), "chunk_index": ordinal}
+                if ext == ".pdf":
+                    item["page"] = page
+                elif ext == ".csv":
+                    item["row"] = page
+                metadata.append(item)
+                ordinal += 1
+    if not texts:
+        raise HarnessError("NO_EXTRACTABLE_TEXT", "The supplied files contain no extractable text.")
+    connector = MyVectorDBConnector(settings.collection_name, get_embeddings, settings=settings)
+    return connector.add_documents(texts, metadata, batch_size=5)
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser(description="Index local railway documents in Chroma")
+    from dotenv import load_dotenv
+    load_dotenv()
+    parser = ArgumentParser(description="Index local railway documents and record verified embedding provenance")
     parser.add_argument("files", nargs="+", help="Paths to PDF, CSV, or TXT files")
     args = parser.parse_args()
-    process_files_and_store(args.files)
-
+    result = process_files_and_store(args.files)
+    print(json.dumps(result, ensure_ascii=False))

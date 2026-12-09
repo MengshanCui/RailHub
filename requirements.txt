@@ -1,19 +1,21 @@
 # requirements.stable.txt
 
 
-pydantic==2.10.6
+-r requirements-runtime.txt
 langchain==0.2.14
 langchain-core==0.2.36
 langchain-openai==0.1.22
 langchain-chroma==0.1.2
 chromadb==0.5.5
+# Chroma 0.5.5 calls the PostHog capture API used by the 3.x client.
+posthog==3.25.0
 
-fastapi==0.100.0
-uvicorn==0.23.2
-python-dotenv>=1,<2
-python-multipart>=0.0.18,<1
 orjson>=3.9.12
-sentence-transformers==2.2.2
+# Chroma 0.5.x uses NumPy symbols removed in NumPy 2.
+numpy==1.26.4
+# The active reranker uses transformers directly; the old, unused
+# sentence-transformers 2.2.2 conflicts with huggingface-hub 0.26.
+openai==1.109.1
 transformers==4.36.2        # ✅ 不要太新（4.50+ 开始依赖 huggingface-hub>=0.26）
 huggingface-hub==0.26.1     # ✅ 保证 CrossEncoder + transformers 都能用
 torch>=2.0.0

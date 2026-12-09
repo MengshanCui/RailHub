@@ -1,132 +1,121 @@
-# RailHub · Rutgers Rail RAG
+# RailHub · Rutgers Rail RAG + task Harness
 
-RailHub brings the Rutgers Rail Program website and its railway document assistant into one application. The React site presents research, publications, members, teaching, resources, and news. Its **Ask RailHub** page uses the FastAPI retrieval-augmented generation service to answer questions from a ChromaDB collection.
+RailHub keeps the Rutgers Rail Program website and document assistant in one application. **`/chat` is the daily task input. `/harness` observes the very same runs.** A durable backend executes actual model tool calls, retrieves evidence from a verified Chroma collection, records each step, and saves answers and evaluations separately.
 
-The [Check-on-Track source export](check-on-track/) contains the collaborative project with its original React client and FastAPI account, file and chat modules. The RailHub application at the repository root is the standalone RAG and Harness demo.
+The repository contains code, not the private railPaper corpus or API credentials. An empty or unavailable index produces a recorded diagnostic failure. Successful fixture tests do not establish a successful live Xiang Liu answer.
 
-Use synthetic or approved documents for demos. Keep local documents, vector stores, session history, and credentials private. Lab content and images retain their original attribution.
+## Start the application
 
----
+Python 3.12 and Node are used by the verification environment. The local worker uses a POSIX file lock; use Linux, macOS, or WSL. Run one Uvicorn worker.
 
-## Coding Agent Harness
-
-The harness runs small maintenance tasks against fixed snapshots of Rail RAG code. It records tool calls, independently verifies outcomes, and exports traceable candidate training records.
-
-Open **Harness** from the RailHub homepage or visit [the local workbench](http://127.0.0.1:4000/harness) after starting the same FastAPI server. The workbench displays tool steps, verification checks, and code changes. It defaults to a local Mock. For paid runs, set `HARNESS_OPENAI_API_KEY` in `.env` (or use `HARNESS_OPENAI_API_KEY=${OPENAI_API_KEY}`), start with `--env-file .env`, and select **OpenAI** in the workbench. The runner checks Docker and the pinned local image before making a model request. Ask RailHub uses `OPENAI_API_KEY`.
-
-~~~sh
-python3 -m unittest discover -s tests -v
-python3 -m agent_harness batch --config experiments/configs/mock.json \
-  --output experiments/local/demo
-python3 -m agent_harness dataset experiments/local/demo/runs \
-  --output experiments/local/demo-data --include-mock
-~~~
-
-The standard-library Mock workflow runs on Python 3.11 or later. All generated code stays in a single task workspace. The mock verifier recognizes trusted fixtures. Production-style verification uses non-root Docker with networking disabled, mounted worker code, resource limits, and a local pinned image. Start a provider experiment only with explicit API budget authorization.
-
-~~~sh
-python3 -m pip install openai
-docker pull python:3.11.11-slim-bookworm
-# Set HARNESS_OPENAI_API_KEY in your shell and replace MODEL_ID.
-python3 -m agent_harness run embedding-batch --source provider --model MODEL_ID \
-  --authorize-provider --max-tokens 20000 --output experiments/local/provider
-~~~
-
-The token ledger stops future model calls after the reported budget is reached. Usage returned by the last call can exceed the target. An actual spending cap belongs at the provider/account level. The last run records a model claim separately from independent verification.
-
-To pause and resume a Mock run, add --pause-after 4 on the initial run and use --resume RUN_ID with the same task, output path, model and settings. To rerun failed tasks, point batch --retry-failed at evaluation.json from the previous experiment. Give the new run a fresh output directory.
-
-For the original application regression, install the RAG dependencies, have a local BGE checkpoint and set RAIL_RAG_REGRESSION=1 when running tests. Set RAG_RERANKER_MODEL if using a custom checkpoint directory. Build the frontend first to include the eight page routes in the check.
-
-- [中文学习指南](docs/learning_guide.md)
-- [源码审计](docs/rail_harness_audit.md)
-- [系统架构](docs/architecture.md)
-- [Mock 对照实验与复现](docs/experiment_report.md)
-- [岗位职责对应](docs/jd_mapping.md)
-
-## Overview
-
-- **RAG**: Retrieval-augmented generation—uses vector search to augment LLM knowledge for domain-specific Q&A.
-- **Stack**: LangChain, ChromaDB, FastAPI; pluggable Chat and Embedding models via OpenAI or OneAPI (e.g. Qwen).
-- **Extras**: BGE reranking, PDF preprocessing, per-session chat memory, and streaming and non-streaming API responses.
-
----
-
-## Project structure (summary)
-
-| Path | Description |
-|------|-------------|
-| `frontend/` | React/TypeScript website and chat interface |
-| `main.py` / `mainReranker.py` | FastAPI application, retrieval chain, and BGE reranker |
-| `vectorSaveTest.py` | Document splitting, embedding, and writing to ChromaDB |
-| `tools/` | PDF splitting utilities (EN/CN) |
-| `input/` | Source documents (e.g. PDFs) to index |
-| `chromaDB/` | Chroma vector store persistence (created after running ingest) |
-| `prompt_template.txt` | Prompt template used for Q&A |
-
----
-
-## Environment and dependencies
-
-- Python 3.x; a virtual environment (e.g. Anaconda or venv) is recommended.
-- Install: `pip install -r requirements.txt` (see `requirements.txt` for pinned versions).
-
----
-
-## Quick start
-
-From the repository root:
-
-```sh
-python -m pip install -r requirements.txt
+```bash
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-runtime.txt
 npm --prefix frontend ci
 npm --prefix frontend run build
 cp .env.example .env
+python -m uvicorn main:app --host 127.0.0.1 --port 4001
 ```
 
-Set `OPENAI_API_KEY` in `.env` and set `CHROMADB_DIRECTORY`,
-`CHROMADB_COLLECTION_NAME`, and `OPENAI_EMBEDDING_MODEL` to the index and
-embedding model you used at ingestion. Set `OPENAI_EMBEDDING_API_BASE` if
-embeddings use a different provider from chat. Set `RAG_RERANKER_MODEL` to a
-local BGE model directory to run the reranker without downloading it.
+Open [Chat](http://127.0.0.1:4001/chat), [Harness](http://127.0.0.1:4001/harness), or [knowledge diagnostics](http://127.0.0.1:4001/harness/knowledge). The application loads the repository `.env` without mutating process-wide environment variables. Process settings take precedence.
 
-```sh
-python -m uvicorn main:app --host 127.0.0.1 --port 4000 --env-file .env
+This lightweight installation can launch the website, persist tasks, and explain missing dependencies or data. Configure an actual tool-capable `OPENAI_CHAT_MODEL`, provider credentials and an authorized knowledge index before expecting factual answers. `.env.example` explicitly disables BGE until local weights are installed.
+
+To reproduce the tested Web + Chroma environment, install `requirements-runtime.lock.txt`. To enable the retained LangChain examples, document parsing and BGE libraries, install `requirements.txt`; BGE weights are a separate local prerequisite. See [knowledge setup](docs/knowledge_setup.md) before opening or rebuilding an old index.
+
+For frontend development:
+
+```bash
+# Set RAG_API_ORIGIN=http://127.0.0.1:4001 in frontend/.env.local,
+# then run Vite; /api, /health and the legacy chat route are proxied.
+npm --prefix frontend run dev
 ```
 
-Open [RailHub](http://127.0.0.1:4000/) or go directly to
-[Ask RailHub](http://127.0.0.1:4000/chat) or [Harness](http://127.0.0.1:4000/harness). For frontend development, keep
-FastAPI running and start Vite with `npm --prefix frontend run dev`. Its dev
-server proxies chat and Harness requests to FastAPI. Set `RAG_API_ORIGIN` in
-`frontend/.env.local` if FastAPI runs on another origin.
+The standalone application is **localhost, single user**. The separate [Check-on-Track source export](check-on-track/) retains its existing account, file and chat code; its account system is not mounted into this new root runtime. Do not treat a session ID as authentication or publish this local deployment as a multi-user service.
 
-### Ingestion and direct API access
+## What is connected
 
-The repository ships source code. For RAG questions, configure your embedding
-provider in `.env` and index synthetic or approved local documents. Use the
-same index settings and embedding model when serving and indexing.
+| Route | Function |
+|---|---|
+| `/chat` | Submit one task, see its status/answer/evidence, cancel execution, follow the exact run ID |
+| `/harness` | Paginated persisted runs and filters |
+| `/harness/runs/:run_id` | Real event timeline, saved evidence/artifacts, configuration, checks, cancellation and eligible resume |
+| `/harness/tests` | Fixed planned test cases and actual execution/evaluation progress |
+| `/harness/compare` | Version differences, valid paired grades, incomplete/ungraded/error cases |
+| `/harness/knowledge` | Read-only source diagnosis and explicit retrieval probes |
+| `/harness/evaluations/:evaluation_id` | Independent saved-output evaluation record |
+| `/harness/code-tasks` | The retained, separately labelled coding-maintenance benchmark |
 
-```sh
-python -m nltk.downloader punkt_tab  # required for English PDFs
-python vectorSaveTest.py input/your-document.pdf
+The model can request `search_rail_docs` and `read_document`. Server-side schemas, access bounds, budgets and retry policy control execution. There is no arbitrary shell/SQL/edit tool in daily chat. No station lookup is registered without a real structured source.
+
+History reads and SSE reconnections only read SQLite. A rerun creates a new `run_id` and a fresh session, linked through `parent_run_id`, so the previous answer is not fed back as new context. Resume keeps the same run only when its code/config/corpus/checkpoint and session are compatible. The total execution deadline includes downtime.
+
+## Verify data before an answer
+
+```bash
+python -m railhub_runtime status
+# Ingest only approved source documents into a new independently configured directory:
+python vectorSaveTest.py input/approved-document.txt
+python -m railhub_runtime status
+python -m railhub_runtime --api http://127.0.0.1:4001 probe "Who is Professor Xiang Liu?"
+python -m railhub_runtime --api http://127.0.0.1:4001 run   "Who is Professor Xiang Liu?" --wait
 ```
 
-The ingester accepts PDF, TXT, and CSV paths. Use `RAG_DOCUMENT_LANGUAGE=Chinese`
-for Chinese PDFs. The main service uses `OPENAI_EMBEDDING_API_BASE` and
-`OPENAI_EMBEDDING_API_KEY` if embeddings need a separate endpoint.
+Ingestion and retrieval use the same Settings and embedding preprocessing. The ingester writes a manifest bound to the actual collection identity and corpus. Unknown embedding provenance is blocked; equal vector dimensions are insufficient. An old foreign index is never silently upgraded or assigned the current model as invented provenance. Keep original data and complete storage snapshots before explicit maintenance.
 
-Send a JSON request with `input`, `session_id`, and optional `stream` to
-`POST /v1/chat/completions`. The website uses the JSON `message` response.
+The upload endpoint `POST /api/files/input` still accepts PDF/TXT/CSV files. Its response says `indexed:false`: receiving a file and building a verified index are separate operations.
 
-`mainMemory.py` is the optional legacy SQL-backed memory example. The main
-service already supports session history.
+## Execution and evaluation semantics
 
----
+`queued`, `running`, `cancelling`, `completed`, `failed`, `cancelled` and `interrupted` describe execution. A completed answer has an outcome such as `answered`, `insufficient_evidence`, `needs_clarification` or `partial`. Completion does not mean correctness was graded.
 
-## References
+Evaluation states are `not_evaluated`, `queued`, `running`, `completed` and `error`. No score means `null`. Runtime failures and grader errors stay separate. Mechanical checks validate recorded execution and citation IDs; they do not determine semantic evidence support or answer accuracy. Curated deterministic rubrics can test explicitly annotated assertions, with their limits shown in the report. An LLM judge is not enabled.
 
-- LangChain: <https://python.langchain.com/docs/>
-- Chroma: <https://www.trychroma.com/>
-- OneAPI (unified API gateway): <https://github.com/songquanpeng/one-api>
+The built-in diagnostic suite contains three actual request prompts and **no gold accuracy labels**. The railPaper acceptance suite remains unavailable until an authorized corpus and independently annotated cases are installed. Import a curated suite with:
 
-**Note:** Do not commit real API keys, base URLs, or production config in the repo; use environment variables or local config files and add them to `.gitignore`.
+```bash
+python -m railhub_runtime import-suite /path/to/approved-suite.json
+python -m railhub_runtime --api http://127.0.0.1:4001 batch SUITE_ID
+python -m railhub_runtime --api http://127.0.0.1:4001 compare BASELINE_ID CANDIDATE_ID
+```
+
+A batch freezes case content hashes and the complete plan before execution. Unstarted cases keep null run/evaluation IDs. Reports show a conditional pass rate only for graded cases, alongside coverage and all execution errors and unfinished cases. Comparisons never substitute a missing grade with zero.
+
+## Compatibility and durable storage
+
+The public entrypoint remains `main:app`. `POST /v1/chat/completions` still accepts `input`, `session_id`, and `stream`; nonstream responses keep `message` and add `run_id`, outcome and citations. Its legacy stream retains newline-delimited completion JSON. The new monitor uses standard named SSE at `/api/runs/{id}/events`. Both adapters use one RunService; they never execute the same accepted request twice.
+
+The runtime database is configured by `RAILHUB_RUNTIME_DB` and is separate from Chroma. It stores sessions, messages, runs, events, checkpoints, artifacts, evidence, configuration snapshots, evaluation inputs and fixed test plans. Final answers, final state, the terminal event and `terminal_seq` publish atomically. A worker lock prevents a second executor from interrupting healthy tasks. New sessions use this database; old `session_memory/*.json` files are retained, but automatic migration of their inconsistent legacy result strings is not implemented.
+
+The retained coding benchmark uses its original `/api/harness/*`, `agent_harness/`, `benchmark/` and Docker checks. Its Mock data is explicitly marked and is never substituted into daily knowledge tasks.
+
+## Tests and actual evidence
+
+```bash
+python -m unittest discover -s tests -v
+npm --prefix frontend run test:harness
+npm --prefix frontend run build
+# Optional, requires installed RAG libraries and real local BGE weights:
+RAIL_RAG_REGRESSION=1 python -m unittest tests.test_rag_integration -v
+```
+
+The opt-in BGE regression uses synthetic approved test documents and an injected provider; it tests local BGE integration, not live factual knowledge. The default suite includes real Chroma persistence/query with deterministic fixture embeddings, provider protocol fixtures, and a real child-process SIGKILL/restart/resume test. Those scopes are reported explicitly.
+
+To capture reproducible real HTTP diagnostics without a paid model call:
+
+```bash
+python scripts/capture_runtime_evidence.py --launch-local --keyless   --output experiments/local/http-diagnostics.json
+```
+
+This launches actual `main:app`, submits and records requests, reads saved history and SSE, evaluates saved outputs, reruns into a new record and compares two diagnostic batches. It does not fabricate a successful answer. Without `--keyless`, configured providers really run.
+
+- [Implementation audit and validation report](docs/harness_implementation_report.md)
+- [Chinese UI and manual acceptance guide](docs/harness_user_guide.md)
+- [Knowledge setup and provenance](docs/knowledge_setup.md)
+- [Recorded HTTP diagnosis](docs/evidence/runtime-http.json)
+- [Original empty-index copy diagnosis](docs/evidence/empty-index-http.json)
+- [Python test report](docs/evidence/python-tests.xml)
+- [Frontend event-state tests](docs/evidence/frontend-tests.txt)
+
+Keep credentials, personal sessions, private source documents and vector storage out of Git. Public evidence in this repository contains only approved diagnostic prompts and clearly labelled fixture tests. Lab content and images retain their original attribution.
