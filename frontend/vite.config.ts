@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     server: {
-      proxy: { "/v1/chat/completions": RAG_API_ORIGIN, "/api/harness": RAG_API_ORIGIN },
+      proxy: { "/v1/chat/completions": RAG_API_ORIGIN, "/api": RAG_API_ORIGIN, "/health": RAG_API_ORIGIN },
     },
   };
 });

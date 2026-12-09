@@ -1,0 +1,19 @@
+
+> react-vite-ts@0.0.0 test:harness
+> node --test tests/run-state.test.mjs
+
+✔ replayed and out-of-order events render once, in sequence, for the correct run (1.28768ms)
+✔ a resumed generation replaces an unfinished answer immediately (0.286231ms)
+✔ saved final answer replaces streaming draft even without a generation id (0.124508ms)
+✔ named SSE events survive split CRLF chunks and ignore keepalive comments (0.384399ms)
+✔ SSE joins multiple data lines and does not emit a half-written frame (0.307544ms)
+✔ historical interrupted event cannot close a resumed running task (0.120411ms)
+✔ terminal metadata cannot close transport before terminal sequence is consumed (0.111839ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 524.001422

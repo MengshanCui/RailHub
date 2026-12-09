@@ -12,6 +12,7 @@ import Publications from "./pages/Publications";
 import Resources from "./pages/Resources";
 import Chat from "./pages/Chat";
 import Harness from "./pages/Harness";
+import CodeTasks from "./pages/CodeTasks";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -28,7 +29,8 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="/publications" element={<Publications />} />
           <Route path="/resources" element={<Resources />} />
           <Route path="/chat" element={<Chat />} />
-          <Route path="/harness" element={<Harness />} />
+          <Route path="/harness/code-tasks" element={<CodeTasks />} />
+          <Route path="/harness/*" element={<Harness />} />
         </Routes>
       </Router>
     </HeroUIProvider>

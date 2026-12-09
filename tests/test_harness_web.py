@@ -75,18 +75,19 @@ class HarnessWebTests(TestCase):
     def test_existing_application_mounts_harness_without_model_credentials(self):
         from fastapi.testclient import TestClient
 
-        if not importlib.util.find_spec("langchain_openai"):
-            self.skipTest("Requires the RAG dependencies")
         app_path = Path(__file__).resolve().parents[1] / "main.py"
         spec = importlib.util.spec_from_file_location("railhub_keyless_test", app_path)
         module = importlib.util.module_from_spec(spec)
-        with mock.patch.dict(os.environ, {"OPENAI_API_KEY": ""}):
+        with TemporaryDirectory() as isolated, mock.patch.dict(os.environ, {
+            "OPENAI_API_KEY": "", "RAILHUB_RUNTIME_DB": str(Path(isolated) / "runs.sqlite3"),
+            "CHROMADB_DIRECTORY": str(Path(isolated) / "missing-index"),
+        }):
             spec.loader.exec_module(module)
-        with TestClient(module.app, base_url="http://127.0.0.1:4000", client=("127.0.0.1", 50100)) as client:
-            if module.frontend_index.is_file():
-                response = client.get("/harness")
-                self.assertEqual(response.status_code, 200)
-                self.assertIn("RailHub | Rutgers Rail Program", response.text)
-            self.assertEqual(client.get("/api/harness/tasks").status_code, 200)
-            answer = client.post("/v1/chat/completions", json={"input": "Test", "session_id": "keyless-test"})
-            self.assertEqual(answer.status_code, 503)
+            with TestClient(module.app, base_url="http://127.0.0.1:4000", client=("127.0.0.1", 50100)) as client:
+                if module.frontend_index.is_file():
+                    response = client.get("/harness")
+                    self.assertEqual(response.status_code, 200)
+                    self.assertIn("RailHub | Rutgers Rail Program", response.text)
+                self.assertEqual(client.get("/api/harness/tasks").status_code, 200)
+                answer = client.post("/v1/chat/completions", json={"input": "Test", "session_id": "keyless-test"})
+                self.assertEqual(answer.status_code, 503)

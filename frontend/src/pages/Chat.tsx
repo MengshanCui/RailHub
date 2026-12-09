@@ -1,9 +1,14 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   Navbar, NavbarBrand, NavbarContent, NavbarItem, Link,
   Button, Card, CardBody, Input, Divider, Spinner
 } from "@heroui/react";
 import { Icon } from "@iconify/react";
+import { Link as RouterLink } from "react-router-dom";
+import { api, errorMessage, post, Run, RunPage, terminalStatuses } from "../harness/api";
+import { AnswerText, ConnectionNotice, ErrorNotice, EventTimeline, EvidenceList, RunOutcome } from "../harness/components";
+import { useRun } from "../harness/useRun";
+import "../harness/workspace.css";
 
 const navItems = [
   { name: "Home", href: "/" },
@@ -17,11 +22,14 @@ const navItems = [
   { name: "Harness", href: "/harness" }
 ];
 
-const API_URL = "/v1/chat/completions";
-
+type CreateRun = { input: string; session_id: string; mode: "agent"; idempotency_key: string };
 interface Message {
+  id: string;
   role: "user" | "assistant";
   content: string;
+  run?: Run;
+  request?: CreateRun;
+  submissionError?: string;
 }
 
 const suggestedQuestions = [
@@ -57,60 +65,109 @@ const suggestedQuestions = [
   }
 ];
 
+function ChatRun({ initialRun, onState }: { initialRun: Run; onState: (runId: string, status: string) => void }) {
+  const { run, events, connection, error, reconnect, refresh, draft } = useRun(initialRun.run_id, initialRun);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+  useEffect(() => { if (run) onState(run.run_id, run.status); }, [run?.run_id, run?.status, onState]);
+  const evidence = run?.evidence ?? [];
+  const answer = run?.answer ?? draft.text;
+  async function cancel() {
+    if (!run || cancelling) return;
+    setCancelling(true); setCancelError("");
+    try { await post<Run>(`/api/runs/${encodeURIComponent(run.run_id)}/cancel`); await refresh(); }
+    catch (cause) { setCancelError(errorMessage(cause)); }
+    finally { setCancelling(false); }
+  }
+  return <div className="rail-chat-runtime">
+    {run && <div className="mb-3"><RunOutcome run={run} /></div>}
+    {answer ? <AnswerText text={answer} evidence={evidence} prefix={`chat-${initialRun.run_id}`} /> : <p className="text-sm text-gray-500">
+      {run?.status === "queued" ? "任务已保存，等待执行。" : run?.status === "running" ? "任务正在后台执行。" : run?.status === "cancelling" ? "已请求停止，等待当前调用结束。" : run?.status === "cancelled" ? "任务已停止。" : run?.status === "interrupted" ? "任务执行中断，可在完整记录中查看恢复条件。" : run?.status === "failed" ? "这次任务未能完成，请查看下面的实际错误。" : connection === "loading" ? "正在读取执行记录…" : "这次运行没有保存回答。"}
+    </p>}
+    {answer && run && run.answer == null && terminalStatuses.has(run.status) && <p className="ws-muted mt-2">上方是中止前留下的生成草稿，未作为最终回答保存。</p>}
+    <ErrorNotice error={run?.error}>{run?.error?.code && <code>{run.error.code}</code>}</ErrorNotice>
+    {evidence.length > 0 && <details className="ws-section-details"><summary>查看来源 · {evidence.length} 个已保存片段</summary><EvidenceList evidence={evidence} prefix={`chat-${initialRun.run_id}`} compact /></details>}
+    <details className="ws-section-details"><summary>执行过程 · {events.length} 条事件</summary><ConnectionNotice connection={connection} error={error} retry={reconnect} /><EventTimeline events={events} compact /></details>
+    {(connection === "reconnecting" || connection === "error") && <p className="ws-muted">记录连接暂时中断，任务状态以后台为准。可展开执行过程重连。</p>}
+    <ErrorNotice error={cancelError} />
+    <div className="ws-actions mt-2">
+      <RouterLink className="ws-link text-xs" to={`/harness/runs/${encodeURIComponent(initialRun.run_id)}`}>查看完整记录 →</RouterLink>
+      {run && ["queued", "running"].includes(run.status) && <button className="ws-button ws-button-small ws-button-danger" onClick={() => void cancel()} disabled={cancelling}>{cancelling ? "正在请求停止…" : "停止任务"}</button>}
+      {run?.status === "cancelling" && <span className="ws-muted">正在停止，不再安排后续调用。</span>}
+    </div>
+  </div>;
+}
+
+function savedSession() {
+  try {
+    const value = sessionStorage.getItem("railhub.chat.session");
+    if (value) return value;
+    const id = crypto.randomUUID(); sessionStorage.setItem("railhub.chat.session", id); return id;
+  } catch { return crypto.randomUUID(); }
+}
+
 export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [sessionId, setSessionId] = useState(() => crypto.randomUUID());
+  const [submitting, setSubmitting] = useState(false);
+  const [restoring, setRestoring] = useState(true);
+  const [activeRunId, setActiveRunId] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState(savedSession);
+  const [historyError, setHistoryError] = useState("");
+  const [historyTotal, setHistoryTotal] = useState(0);
+  const [restoreRevision, setRestoreRevision] = useState(0);
+  const submitLock = useRef(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const loading = submitting || restoring || activeRunId !== null;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setRestoring(true); setHistoryError("");
+    api<RunPage>(`/api/runs?session_id=${encodeURIComponent(sessionId)}&limit=100&offset=0`, { signal: controller.signal })
+      .then((page) => {
+        if (controller.signal.aborted) return;
+        const runs = [...page.items].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+        setMessages(runs.flatMap((run): Message[] => [{ id: `${run.run_id}:user`, role: "user", content: run.input }, { id: `${run.run_id}:assistant`, role: "assistant", content: "", run }]));
+        setActiveRunId(runs.find((run) => !terminalStatuses.has(run.status))?.run_id ?? null);
+        setHistoryTotal(page.total);
+      })
+      .catch((cause) => { if (!controller.signal.aborted) setHistoryError(errorMessage(cause)); })
+      .finally(() => { if (!controller.signal.aborted) setRestoring(false); });
+    return () => controller.abort();
+  }, [sessionId, restoreRevision]);
+
+  const onRunState = useCallback((runId: string, status: string) => {
+    if (terminalStatuses.has(status)) setActiveRunId((current) => current === runId ? null : current);
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  async function submitRun(request: CreateRun, messageId: string) {
+    if (submitLock.current) return;
+    submitLock.current = true; setSubmitting(true);
+    setMessages((current) => current.map((message) => message.id === messageId ? { ...message, submissionError: undefined } : message));
+    try {
+      const run = await post<Run>("/api/runs", request);
+      if (!run?.run_id) throw new Error("服务没有返回运行 ID，无法确认提交状态。");
+      setMessages((current) => current.map((message) => message.id === messageId ? { ...message, run, request: undefined } : message));
+      setActiveRunId(terminalStatuses.has(run.status) ? null : run.run_id);
+    } catch (cause) {
+      setMessages((current) => current.map((message) => message.id === messageId ? { ...message, submissionError: errorMessage(cause) } : message));
+    } finally {
+      submitLock.current = false; setSubmitting(false);
+    }
+  }
+
   const sendMessage = async (text?: string) => {
     const msgText = (text || input).trim();
-    if (!msgText || loading) return;
-
-    const userMsg: Message = { role: "user", content: msgText };
-    setMessages((prev) => [...prev, userMsg]);
+    if (!msgText || loading || submitLock.current) return;
+    const request: CreateRun = { input: msgText, session_id: sessionId, mode: "agent", idempotency_key: crypto.randomUUID() };
+    const id = request.idempotency_key;
+    setMessages((current) => [...current, { id: `${id}:user`, role: "user", content: msgText }, { id: `${id}:assistant`, role: "assistant", content: "", request }]);
     setInput("");
-    setLoading(true);
-
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          input: msgText,
-          session_id: sessionId,
-          stream: false,
-        }),
-      });
-
-      if (!res.ok) {
-        if (res.status === 503) {
-          setMessages((prev) => [...prev, {
-            role: "assistant", content: "Ask RailHub needs a model API key. The local Harness can run mock tasks now.",
-          }]);
-          return;
-        }
-        throw new Error(`Server error: ${res.status}`);
-      }
-
-      const data = await res.json();
-      if (typeof data.message !== "string" || !data.message.trim()) {
-        throw new Error("The server returned an empty response.");
-      }
-      setMessages((prev) => [...prev, { role: "assistant", content: data.message }]);
-    } catch {
-      setMessages((prev) => [...prev, {
-        role: "assistant",
-        content: "The assistant could not answer. Try sending your question again.",
-      }]);
-    } finally {
-      setLoading(false);
-    }
+    await submitRun(request, `${id}:assistant`);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -121,8 +178,11 @@ export default function Chat() {
   };
 
   const clearChat = () => {
+    if (loading) return;
     setMessages([]);
-    setSessionId(crypto.randomUUID());
+    const id = crypto.randomUUID();
+    try { sessionStorage.setItem("railhub.chat.session", id); } catch { /* Server records remain accessible in Harness. */ }
+    setSessionId(id); setActiveRunId(null); setHistoryTotal(0);
   };
 
   return (
@@ -178,6 +238,12 @@ export default function Chat() {
       {/* Main Content */}
       <div className="flex-1 max-w-5xl w-full mx-auto px-4 py-10 flex flex-col gap-6">
 
+        <div className="rail-chat-runtime">
+          <ErrorNotice error={historyError}><button className="ws-button ws-button-small" onClick={() => setRestoreRevision((value) => value + 1)}>重新读取会话记录</button></ErrorNotice>
+          {restoring && <p className="ws-muted" role="status">正在恢复本次会话的运行记录…</p>}
+          {historyTotal > 100 && <p className="ws-muted">这里显示最近 100 次运行。<RouterLink className="ws-link" to={`/harness?session_id=${encodeURIComponent(sessionId)}`}>查看本会话全部记录</RouterLink></p>}
+        </div>
+
         {/* Empty State — Suggested Questions */}
         {messages.length === 0 && (
           <div className="space-y-6">
@@ -192,6 +258,7 @@ export default function Chat() {
                   isPressable
                   className="group border border-gray-200/70 hover:border-[#A31F34]/40 hover:shadow-md transition-all duration-300 bg-white"
                   onPress={() => sendMessage(item.question)}
+                  isDisabled={loading}
                 >
                   <CardBody className="p-5 flex flex-row items-start gap-4">
                     <div className="p-2.5 rounded-xl bg-[#A31F34]/10 text-[#A31F34] group-hover:bg-[#A31F34] group-hover:text-white transition-colors flex-shrink-0">
@@ -229,17 +296,17 @@ export default function Chat() {
                 size="sm"
                 variant="light"
                 className="text-gray-400 hover:text-[#A31F34]"
-                startContent={<Icon icon="mdi:delete-outline" className="text-base" />}
+                startContent={<Icon icon="mdi:chat-plus-outline" className="text-base" />}
                 onPress={clearChat}
                 isDisabled={loading}
               >
-                Clear
+                New chat
               </Button>
             </div>
             <CardBody className="p-5 overflow-y-auto" style={{ minHeight: "380px", maxHeight: "55vh" }}>
-              {messages.map((msg, idx) => (
+              {messages.map((msg) => (
                 <div
-                  key={idx}
+                  key={msg.id}
                   className={`flex mb-5 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div className={`flex items-start gap-3 max-w-[80%] ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
@@ -266,27 +333,13 @@ export default function Chat() {
                             : "bg-gray-50 text-gray-800 border border-gray-100 rounded-tl-md"
                         }`}
                       >
-                        {msg.content}
+                        {msg.role === "user" ? msg.content : msg.run ? <ChatRun initialRun={msg.run} onState={onRunState} /> : msg.submissionError ? <div className="rail-chat-runtime"><ErrorNotice error={msg.submissionError} /><p className="ws-muted">尚未确认提交结果。重试会沿用同一请求标识，避免重复创建任务。</p>{msg.request && <button className="ws-button ws-button-small" onClick={() => void submitRun(msg.request!, msg.id)} disabled={loading}>重试同一次提交</button>}</div> : <span className="flex items-center gap-2"><Spinner size="sm" color="default" />正在提交任务…</span>}
                       </div>
                     </div>
                   </div>
                 </div>
               ))}
 
-              {loading && (
-                <div className="flex items-start gap-3 mb-5">
-                  <div className="w-9 h-9 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center flex-shrink-0">
-                    <Icon icon="mdi:robot-happy-outline" className="text-lg text-gray-500" />
-                  </div>
-                  <div>
-                    <div className="text-xs mb-1 text-gray-400">Rail AI Assistant</div>
-                    <div className="bg-gray-50 border border-gray-100 px-4 py-3 rounded-2xl rounded-tl-md flex items-center gap-2">
-                      <Spinner size="sm" color="default" />
-                      <span className="text-sm text-gray-400">Thinking...</span>
-                    </div>
-                  </div>
-                </div>
-              )}
               <div ref={messagesEndRef} />
             </CardBody>
           </Card>
@@ -300,6 +353,7 @@ export default function Chat() {
                 <div className="flex-1">
                   <Input
                     aria-label="Question for RailHub"
+                    maxLength={16000}
                     value={input}
                     onValueChange={setInput}
                     onKeyDown={handleKeyDown}
@@ -315,17 +369,18 @@ export default function Chat() {
                   />
                 </div>
                 <Button
+                  aria-label="Send question"
                   size="lg"
                   className="bg-gradient-to-r from-[#A31F34] to-[#8A1B2D] text-white hover:opacity-90 px-6 shadow-md shadow-[#A31F34]/20"
                   onPress={() => sendMessage()}
                   isLoading={loading}
-                  isDisabled={!input.trim()}
+                  isDisabled={!input.trim() || loading}
                 >
                   <Icon icon="mdi:send" className="text-xl" />
                 </Button>
               </div>
               <p className="text-xs text-gray-400 mt-2 text-center">
-                Powered by RAG + LangChain  |  Responses are generated from the Rutgers Rail Program knowledge base
+                RailHub · View the sources and execution record for each answer
               </p>
             </CardBody>
           </Card>
